@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Prompt Generator — AI Tech Track</title>
+</head>
+<body>
+<!-- AI Prompt Generator — live at https://aitechtrack.com/free-ai-tools/ai-prompt-generator/ -->
+<style>
+  .aipg-wrap { max-width: 860px; margin: 0 auto; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #1e293b; }
+  .aipg-wrap h2 { font-size: 1.6rem; margin-bottom: .4rem; }
+  .aipg-wrap p.aipg-sub { color: #64748b; margin-top: 0; margin-bottom: 1.2rem; }
+  .aipg-card { background: #F8FAFC; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 1.2rem; margin-bottom: 1.2rem; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 30px rgba(15,23,42,.06); }
+  .aipg-field { margin-bottom: 1rem; }
+  .aipg-field label { display: block; font-weight: 600; margin-bottom: .35rem; font-size: .95rem; }
+  .aipg-field select, .aipg-field input, .aipg-field textarea {
+    width: 100%; padding: .7rem .8rem; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    font-size: 1rem; box-sizing: border-box; background: #fff; font-family: inherit;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .aipg-field textarea { min-height: 84px; resize: vertical; }
+  .aipg-field select:focus, .aipg-field input:focus, .aipg-field textarea:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.18); }
+  .aipg-field .aipg-hint { font-size: .82rem; color: #64748b; margin-top: .3rem; }
+  .aipg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 560px) { .aipg-row { grid-template-columns: 1fr; } }
+  .aipg-btn {
+    display: inline-block; background: linear-gradient(135deg,#4F46E5,#7C3AED); color: #fff; border: none; cursor: pointer;
+    padding: .8rem 1.6rem; border-radius: 10px; font-size: 1rem; font-weight: 600; margin-top: .4rem;
+    box-shadow: 0 4px 14px rgba(79,70,229,.28); transition: background .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .aipg-btn:hover { background: linear-gradient(135deg,#4338CA,#6D28D9); box-shadow: 0 6px 18px rgba(79,70,229,.34); }
+  .aipg-btn.secondary { background: #fff; color: #1e293b; border: 1.5px solid #cbd5e1; margin-left: .5rem; box-shadow: none; transition: border-color .15s ease, color .15s ease; }
+  .aipg-btn.secondary:hover { border-color: #4F46E5; color: #4F46E5; }
+  .aipg-out { margin-top: 1.2rem; display: none; }
+  .aipg-out textarea { width: 100%; min-height: 220px; padding: .8rem; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: .95rem; box-sizing: border-box; background: #fff; box-shadow: inset 0 1px 3px rgba(15,23,42,.05); }
+  .aipg-count { font-size: .85rem; color: #64748b; margin-top: .4rem; }
+  .aipg-msg { margin-left: .6rem; color: #16a34a; font-weight: 600; font-size: .92rem; }
+  .aipg-note { font-size: .85rem; color: #64748b; margin-top: 1rem; }
+</style>
+<div class="aipg-wrap">
+  <h2>AI Prompt Generator</h2>
+  <p class="aipg-sub">Pick your profession, task and tone — and, if you want more control, the audience, output format and length — and get a ready-to-use prompt to paste into ChatGPT, Claude or Gemini.</p>
+
+  <div class="aipg-card">
+    <div class="aipg-row">
+      <div class="aipg-field">
+        <label for="aipg-prof">Profession</label>
+        <select id="aipg-prof">
+          <option>Teacher</option><option>Engineer</option><option>Student</option>
+          <option>HR Professional</option><option>Business Owner</option><option>Freelancer</option>
+          <option>Marketer</option><option>Doctor</option><option>Accountant</option><option>Job Seeker</option>
+          <option>Software Developer</option><option>Content Writer</option><option>Customer Support Agent</option>
+        </select>
+      </div>
+      <div class="aipg-field">
+        <label for="aipg-task">Task</label>
+        <select id="aipg-task">
+          <option value="Write a professional email about the topic I describe">Write a professional email</option>
+          <option value="Create a detailed lesson plan">Create a lesson plan</option>
+          <option value="Write a strong resume summary">Write a resume summary</option>
+          <option value="Prepare clear study notes">Prepare study notes</option>
+          <option value="Write a complete job description">Write a job description</option>
+          <option value="Draft a project progress report">Draft a project report</option>
+          <option value="Create an engaging social media post">Create a social media post</option>
+          <option value="Write a convincing cover letter">Write a cover letter</option>
+          <option value="Explain a complex topic in simple words">Explain a complex topic simply</option>
+          <option value="Brainstorm creative ideas">Brainstorm ideas</option>
+          <option value="Summarize the text I provide">Summarize a document or text</option>
+          <option value="Create practice questions with an answer key">Create practice questions / a quiz</option>
+          <option value="Write a product description that sells the benefits">Write a product description</option>
+          <option value="Break a project into a step-by-step plan with deadlines">Plan a project step by step</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="aipg-row">
+      <div class="aipg-field">
+        <label for="aipg-tone">Tone</label>
+        <select id="aipg-tone">
+          <option>Professional</option><option>Friendly</option><option>Formal</option>
+          <option>Simple and clear</option><option>Persuasive</option><option>Concise</option>
+        </select>
+      </div>
+      <div class="aipg-field">
+        <label for="aipg-detail">Topic / details (optional)</label>
+        <input id="aipg-detail" type="text" placeholder="e.g. leave application, fractions chapter...">
+      </div>
+    </div>
+
+    <div class="aipg-row">
+      <div class="aipg-field">
+        <label for="aipg-format">Output format</label>
+        <select id="aipg-format">
+          <option value="headings">Headings and bullet points</option>
+          <option value="bullets">Bullet points throughout</option>
+          <option value="steps">Numbered steps</option>
+          <option value="table">A table where it fits</option>
+          <option value="paragraphs">Short paragraphs, no lists</option>
+        </select>
+      </div>
+      <div class="aipg-field">
+        <label for="aipg-length">Length</label>
+        <select id="aipg-length">
+          <option value="standard">Standard — appropriate for the task</option>
+          <option value="brief">Brief — short and to the point</option>
+          <option value="detailed">Detailed — thorough, with examples</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="aipg-field">
+      <label for="aipg-audience">Who is the answer for? (optional)</label>
+      <input id="aipg-audience" type="text" placeholder="e.g. my manager, grade 5 students, first-time customers...">
+    </div>
+    <div class="aipg-field">
+      <label for="aipg-context">Background / context (optional)</label>
+      <textarea id="aipg-context" placeholder="Anything the AI should know before it starts — your situation, the source material, limits it must respect..."></textarea>
+      <div class="aipg-hint">Leave both boxes empty and you get the classic short prompt. Fill them when the answer keeps coming back too generic.</div>
+    </div>
+
+    <button type="button" class="aipg-btn" onclick="aipgGenerate()">Generate Prompt</button>
+    <button type="button" class="aipg-btn secondary" onclick="aipgExample()">Try an example</button>
+  </div>
+
+  <div class="aipg-out" id="aipg-out">
+    <div class="aipg-field">
+      <label for="aipg-result">Your prompt — copy &amp; paste it into any AI chat:</label>
+      <textarea id="aipg-result" readonly></textarea>
+      <div class="aipg-count" id="aipg-count"></div>
+    </div>
+    <button type="button" class="aipg-btn" onclick="aipgCopy()">Copy Prompt</button>
+    <button type="button" class="aipg-btn secondary" onclick="aipgDownload()">Download (.txt)</button>
+    <span class="aipg-msg" id="aipg-msg"></span>
+  </div>
+
+  <p class="aipg-note">Tip: the more specific your details, the better the answer you will get. This generator is a template builder, not an AI — it assembles your choices into a structured prompt, and everything runs in your browser; nothing you type leaves your device.</p>
+</div>
+
+<script>
+function aipgTrim(s) { return String(s || '').replace(/^\s+|\s+$/g, ''); }
+
+function aipgFormatLine(format) {
+  if (format === 'bullets') { return '- Use bullet points throughout; keep each point short.'; }
+  if (format === 'steps') { return '- Present the answer as numbered steps, in order.'; }
+  if (format === 'table') { return '- Present the main information in a table where it fits.'; }
+  if (format === 'paragraphs') { return '- Write in short paragraphs; do not use lists.'; }
+  return '- Use clear headings and bullet points where helpful.';
+}
+
+function aipgLengthLine(length) {
+  if (length === 'brief') { return '- Keep it brief: short, direct and to the point.'; }
+  if (length === 'detailed') { return '- Be thorough: cover the topic in depth, with examples where they help.'; }
+  return '- Keep the length appropriate for the task.';
+}
+
+function aipgBuildPrompt(state) {
+  var prof = state.prof;
+  var task = state.task;
+  var tone = state.tone;
+  var detail = aipgTrim(state.detail);
+  var audience = aipgTrim(state.audience);
+  var context = aipgTrim(state.context);
+
+  var prompt =
+    "Act as an expert " + prof + " assistant.\n\n" +
+    "Task: " + task + "." +
+    (detail ? "\nTopic / details: " + detail + "." : "") +
+    (context ? "\nContext: " + context : "") + "\n\n" +
+    "Requirements:\n" +
+    "- Tone: " + tone + ".\n" +
+    (audience ? "- Audience: " + audience + ".\n" : "") +
+    aipgFormatLine(state.format) + "\n" +
+    "- Be specific and practical; avoid generic filler.\n" +
+    "- If anything is unclear, ask me one clarifying question first.\n" +
+    aipgLengthLine(state.length);
+
+  return prompt;
+}
+
+function aipgCountText(text) {
+  var t = aipgTrim(text);
+  var words = t === '' ? 0 : t.split(/\s+/).length;
+  return { chars: String(text || '').length, words: words };
+}
+
+function aipgGatherState() {
+  return {
+    prof: document.getElementById('aipg-prof').value,
+    task: document.getElementById('aipg-task').value,
+    tone: document.getElementById('aipg-tone').value,
+    detail: document.getElementById('aipg-detail').value,
+    audience: document.getElementById('aipg-audience').value,
+    context: document.getElementById('aipg-context').value,
+    format: document.getElementById('aipg-format').value,
+    length: document.getElementById('aipg-length').value
+  };
+}
+
+function aipgRender(prompt) {
+  document.getElementById('aipg-result').value = prompt;
+  var c = aipgCountText(prompt);
+  document.getElementById('aipg-count').textContent = c.chars + ' characters · ' + c.words + ' words';
+  document.getElementById('aipg-out').style.display = 'block';
+  document.getElementById('aipg-msg').textContent = '';
+}
+
+function aipgGenerate() {
+  aipgRender(aipgBuildPrompt(aipgGatherState()));
+  document.getElementById('aipg-out').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function aipgExample() {
+  document.getElementById('aipg-prof').value = 'Teacher';
+  document.getElementById('aipg-task').value = 'Create a detailed lesson plan';
+  document.getElementById('aipg-tone').value = 'Professional';
+  document.getElementById('aipg-detail').value = 'fractions chapter for grade 5';
+  document.getElementById('aipg-audience').value = '';
+  document.getElementById('aipg-context').value = '';
+  document.getElementById('aipg-format').value = 'headings';
+  document.getElementById('aipg-length').value = 'standard';
+  aipgGenerate();
+}
+
+function aipgCopy() {
+  var t = document.getElementById('aipg-result');
+  var msg = document.getElementById('aipg-msg');
+  function done() { msg.textContent = 'Copied!'; }
+  if (navigator.clipboard) {
+    if (navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t.value).then(done, function() { aipgFallbackCopy(t); done(); });
+    } else { aipgFallbackCopy(t); done(); }
+  } else { aipgFallbackCopy(t); done(); }
+}
+function aipgFallbackCopy(t) {
+  t.select();
+  try { document.execCommand('copy'); } catch (e) {}
+}
+
+function aipgDownload() {
+  var text = document.getElementById('aipg-result').value;
+  var msg = document.getElementById('aipg-msg');
+  if (!aipgTrim(text)) { msg.textContent = 'Generate a prompt first.'; return; }
+  var blob = new Blob([text], { type: 'text/plain' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'ai-prompt.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 500);
+  msg.textContent = 'Prompt downloaded.';
+}
+</script>
+</body>
+</html>
