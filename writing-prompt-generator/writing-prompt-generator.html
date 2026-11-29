@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writing Prompt Generator — AI Tech Track</title>
+</head>
+<body>
+<!-- Writing Prompt Generator — live at https://aitechtrack.com/free-ai-tools/writing-prompt-generator/ -->
+<style>
+  .wpg-wrap { max-width: 860px; margin: 0 auto; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #1e293b; }
+  .wpg-wrap h2 { font-size: 1.6rem; margin-bottom: .4rem; }
+  .wpg-wrap p.sub { color: #64748b; margin-top: 0; margin-bottom: 1.2rem; }
+  .wpg-field { margin-bottom: 1rem; }
+  .wpg-field label { display: block; font-weight: 600; margin-bottom: .35rem; font-size: .95rem; }
+  .wpg-field select {
+    width: 100%; padding: .7rem .8rem; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    font-size: 1rem; box-sizing: border-box; background: #fff; font-family: inherit;
+  }
+  .wpg-field select { transition: border-color .15s ease, box-shadow .15s ease; }
+  .wpg-field select:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.18); }
+  .wpg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 560px) { .wpg-row { grid-template-columns: 1fr; } }
+  .wpg-btn {
+    display: inline-block; background: linear-gradient(135deg,#4F46E5,#7C3AED); color: #fff; border: none; cursor: pointer;
+    padding: .8rem 1.6rem; border-radius: 10px; font-size: 1rem; font-weight: 600; margin-top: .4rem;
+    box-shadow: 0 4px 14px rgba(79,70,229,.28); transition: background .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .wpg-btn:hover { background: linear-gradient(135deg,#4338CA,#6D28D9); box-shadow: 0 6px 18px rgba(79,70,229,.34); }
+  .wpg-btn.secondary { background: #F8FAFC; color: #1e293b; border: 1.5px solid #cbd5e1; margin-left: .5rem; box-shadow: none; transition: border-color .15s ease, color .15s ease, background .15s ease; }
+  .wpg-btn.secondary:hover { background: #EEF2FF; }
+  .wpg-card {
+    margin-top: 1.4rem; background: #EEF2FF; border: 1.5px solid #c7d2fe; border-radius: 14px;
+    padding: 1.6rem 1.4rem; display: none;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 30px rgba(15,23,42,.06);
+  }
+  .wpg-card .wpg-meta { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #4F46E5; margin: 0 0 .6rem; }
+  .wpg-card .wpg-prompt { font-size: 1.45rem; line-height: 1.45; margin: 0; font-weight: 600; }
+  .wpg-card .wpg-actions { margin-top: 1.2rem; }
+  .wpg-msg { margin-left: .6rem; color: #16a34a; font-weight: 600; font-size: .95rem; }
+  .wpg-count { font-size: .85rem; color: #64748b; margin-top: .8rem; }
+  .wpg-note { font-size: .85rem; color: #64748b; margin-top: 1.2rem; }
+  .wpg-card .wpg-prompt + .wpg-prompt { margin-top: 1.1rem; }
+  .wpg-history {
+    margin-top: 1.4rem; background: #F8FAFC; border: 1.5px solid #cbd5e1; border-radius: 14px;
+    padding: 1.1rem 1.2rem;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 30px rgba(15,23,42,.06);
+  }
+  .wpg-history h3 { margin: 0 0 .5rem; font-size: 1rem; }
+  .wpg-history ul { margin: 0; padding-left: 1.1rem; }
+  .wpg-history li { margin-bottom: .35rem; font-size: .93rem; color: #475569; }
+  .wpg-print { display: none; }
+  @media print {
+    .wpg-wrap > :not(.wpg-print) { display: none !important; }
+    .wpg-print { display: block !important; color: #1e293b; font-family: Georgia, 'Times New Roman', serif; }
+    .wpg-print h2 { font-size: 1.3rem; margin: 0 0 .2rem; }
+    .wpg-print-sub { color: #64748b; font-size: .85rem; margin: 0 0 1.4rem; }
+    .wpg-print-prompt { margin-bottom: 1.6rem; page-break-inside: avoid; }
+    .wpg-print-text { font-size: 1.05rem; font-weight: 600; margin: 0 0 .4rem; }
+    .wpg-line { height: 2rem; border-bottom: 1.5px solid #cbd5e1; }
+  }
+</style>
+<div class="wpg-wrap">
+  <h2>Writing Prompt Generator</h2>
+  <p class="sub">Pick a grade band and a prompt type, then draw a fresh writing prompt for your class, your homework, or your own practice.</p>
+
+  <div class="wpg-row">
+    <div class="wpg-field">
+      <label for="wpg-grade">Grade band</label>
+      <select id="wpg-grade">
+        <option value="k">Kindergarten</option>
+        <option value="g12">Grades 1–2</option>
+        <option value="g35" selected>Grades 3–5</option>
+        <option value="g68">Grades 6–8</option>
+        <option value="g912">Grades 9–12</option>
+      </select>
+    </div>
+    <div class="wpg-field">
+      <label for="wpg-type">Prompt type</label>
+      <select id="wpg-type">
+        <option value="any">Any type</option>
+        <option value="narrative">Narrative</option>
+        <option value="descriptive">Descriptive</option>
+        <option value="persuasive">Persuasive</option>
+        <option value="creative">Creative / Fiction</option>
+        <option value="journal">Journal</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="wpg-row">
+    <div class="wpg-field">
+      <label for="wpg-count">How many prompts</label>
+      <select id="wpg-count-select">
+        <option value="1" selected>1 prompt</option>
+        <option value="3">3 prompts</option>
+        <option value="5">5 prompts</option>
+      </select>
+    </div>
+    <div class="wpg-field"></div>
+  </div>
+
+  <button class="wpg-btn" id="wpg-draw" onclick="wpgDraw()">New Prompt</button>
+
+  <div class="wpg-card" id="wpg-card">
+    <p class="wpg-meta" id="wpg-meta"></p>
+    <div id="wpg-prompts"></div>
+    <div class="wpg-actions">
+      <button class="wpg-btn" onclick="wpgDraw()">Draw Another</button>
+      <button class="wpg-btn secondary" onclick="wpgCopy()">Copy Prompt</button>
+      <button class="wpg-btn secondary" onclick="wpgPrintWorksheet()">Print Worksheet</button>
+      <span class="wpg-msg" id="wpg-msg"></span>
+    </div>
+    <p class="wpg-count" id="wpg-count"></p>
+  </div>
+
+  <div class="wpg-history" id="wpg-history" style="display:none;">
+    <h3>Recent prompts</h3>
+    <ul id="wpg-history-list"></ul>
+  </div>
+
+  <p class="wpg-note">Prompts are drawn at random from a fixed bank of original prompts written for this tool — the same bank every visit, so a prompt can come up again on a later visit. Nothing you select leaves your browser, and your recent prompts are kept only while this page is open.</p>
+
+  <div class="wpg-print" id="wpg-print"></div>
+</div>
+
+<script>
+var WPG_BANK = {
+  k: [
+    {t:'narrative', x:'Draw a picture of your favorite day. Tell a friend what is happening in your picture.'},
+    {t:'narrative', x:'Draw a picture of a time you played with a friend. What did you do together?'},
+    {t:'narrative', x:'Draw a picture of a pet going on a walk. Where does the pet go?'},
+    {t:'descriptive', x:'Draw your favorite food. What color is it? Is it big or small?'},
+    {t:'descriptive', x:'Draw a picture of a flower in a garden. What colors do you see around it?'},
+    {t:'descriptive', x:'Draw a picture of your house. Who lives in your house with you?'},
+    {t:'persuasive', x:'Which is better, playing inside or playing outside? Draw a picture to show your answer.'},
+    {t:'persuasive', x:'Draw your favorite kind of weather. Tell a friend why you like it best.'},
+    {t:'persuasive', x:'Would you rather have a cookie or a cupcake? Draw a picture of your choice and say why.'},
+    {t:'creative', x:'Draw a picture of a fish who lives in a tree. What does the fish do all day?'},
+    {t:'creative', x:'A tiny dragon found a big red ball. Draw what happens next.'},
+    {t:'creative', x:'Draw a picture of a bear who can talk. What does the bear say?'},
+    {t:'journal', x:'Draw a picture of something that made you happy today.'},
+    {t:'journal', x:'Draw a picture of your family. Write the name of each person if you can.'},
+    {t:'journal', x:'Draw a picture of one thing you want to learn this week.'}
+  ],
+  g12: [
+    {t:'narrative', x:'Write about a time you lost something and found it again. What happened first, next, and last?'},
+    {t:'narrative', x:'Write about your favorite birthday or celebration. Who was there, and what did you do?'},
+    {t:'narrative', x:'Write about a time you helped someone. How did it make you feel?'},
+    {t:'descriptive', x:'Describe your favorite place to read. What does it look, sound, and smell like?'},
+    {t:'descriptive', x:'Pick an animal and describe it so a friend can guess what it is. Do not use its name! '},
+    {t:'descriptive', x:'Describe the perfect treehouse. What does it look like, and what is inside it?'},
+    {t:'persuasive', x:'Which makes a better pet, a dog or a cat? Write your opinion and give two reasons.'},
+    {t:'persuasive', x:'Convince your teacher to give the class extra recess time. Give three good reasons.'},
+    {t:'persuasive', x:'Should kids be allowed to choose their own bedtime? Write your opinion and tell why.'},
+    {t:'creative', x:'One morning, your backpack starts whispering to you. Write what happens next.'},
+    {t:'creative', x:'A snowman comes to life on the coldest day of the year. Write his story.'},
+    {t:'creative', x:'You find a tiny door at the bottom of a tree in your yard. Write about what is behind it.'},
+    {t:'journal', x:'Write about something you are really good at. How did you learn to do it?'},
+    {t:'journal', x:'Write about your best friend. What makes them such a good friend?'},
+    {t:'journal', x:'What is one thing you want to learn this year? Why do you want to learn it?'}
+  ],
+  g35: [
+    {t:'narrative', x:'Write about a time you had to be brave, even though you felt a little scared.'},
+    {t:'narrative', x:'Write a story about a school field trip that does not go as planned.'},
+    {t:'narrative', x:'Write about the best surprise you have ever had — or one you planned for someone else.'},
+    {t:'descriptive', x:'Describe a thunderstorm using all five senses, without using the words "rain" or "loud".'},
+    {t:'descriptive', x:'Describe your dream bedroom in so much detail that a reader could draw it from your words.'},
+    {t:'descriptive', x:'Choose a place in nature and describe how it changes from morning to night.'},
+    {t:'persuasive', x:'Should students be allowed to listen to music while they work in class? Take a side and support it with reasons.'},
+    {t:'persuasive', x:'Write a letter to your principal arguing for one change you want to see at your school.'},
+    {t:'persuasive', x:'Is it better to live in the city or in the country? Argue for your side, and answer one argument from the other side.'},
+    {t:'creative', x:'Your family car suddenly starts giving directions to a place nobody has ever heard of. Write the story.'},
+    {t:'creative', x:'A librarian discovers that one book in the library changes its story every night. Write about it.'},
+    {t:'creative', x:'You wake up one morning exactly two inches tall. Write about your day.'},
+    {t:'journal', x:'What is something you used to find hard that feels easy now? How did that change happen?'},
+    {t:'journal', x:'Write about a mistake you made and what it taught you.'},
+    {t:'journal', x:'If you could ask your future self three questions, what would they be? Try answering one of them.'}
+  ],
+  g68: [
+    {t:'narrative', x:'Write about a moment when you changed your mind about a person. What happened to change it?'},
+    {t:'narrative', x:'Write a narrative about a competition — real or invented — where the ending is not what the main character expected.'},
+    {t:'narrative', x:'Tell the story of one ordinary object — a key, a shoe, a phone — across a full year of its life.'},
+    {t:'descriptive', x:'Describe a place you know well as if you are seeing it for the very last time.'},
+    {t:'descriptive', x:'Describe a character only through the contents of their locker, backpack, or desk drawer. Never describe the person directly.'},
+    {t:'descriptive', x:'Write a description of silence in a place where silence is rare.'},
+    {t:'persuasive', x:'Should homework be abolished in middle school? Argue your position, and address the strongest argument against it.'},
+    {t:'persuasive', x:'Should every student be required to learn a second language? Take a position and defend it with examples.'},
+    {t:'persuasive', x:'Write a persuasive speech arguing for or against a four-day school week.'},
+    {t:'creative', x:'A message appears on every screen in your school at the same time, and it is addressed to you. Write the story.'},
+    {t:'creative', x:'Two rival shopkeepers on the same street secretly depend on each other. Write their story.'},
+    {t:'creative', x:'Your town has one rule that everyone follows but nobody remembers making. Write about the day someone breaks it.'},
+    {t:'journal', x:'What is a belief you held a few years ago that you no longer hold? What changed your mind?'},
+    {t:'journal', x:'Write about a skill you would master instantly if you could — and what it would honestly cost you in time and effort.'},
+    {t:'journal', x:'Describe your ideal ordinary day five years from now, in detail.'}
+  ],
+  g912: [
+    {t:'narrative', x:'Write a narrative that begins at the ending and works backward to the start.'},
+    {t:'narrative', x:'Write about a decision — yours or a character\u2019s — whose consequences only became clear years later.'},
+    {t:'narrative', x:'Tell the story of one family tradition from the point of view of two different generations.'},
+    {t:'descriptive', x:'Describe a familiar place as a stranger seeing it for the first time, focusing on what a local would never notice.'},
+    {t:'descriptive', x:'Write a portrait of a person using only their hands, their voice, and the way they enter a room.'},
+    {t:'descriptive', x:'Describe the exact moment a season changes, in one place you know well.'},
+    {t:'persuasive', x:'Should voting be mandatory? Argue your position, and answer the strongest argument against it.'},
+    {t:'persuasive', x:'Argumentative essay: does social media do more good or more harm to teenagers\u2019 friendships? Defend one side.'},
+    {t:'persuasive', x:'Argue for or against this claim: "A school should grade effort as well as achievement."'},
+    {t:'creative', x:'An archivist in the year 2126 finds your phone. Write the story of what they conclude about your life.'},
+    {t:'creative', x:'Two people keep meeting in the same place, ten years apart, each time with their roles reversed. Write the story.'},
+    {t:'creative', x:'The last lighthouse keeper on the coast receives a letter that was posted fifty years ago. Write what happens.'},
+    {t:'journal', x:'Write about something you believe now that you expect to question later in life. Why might you question it?'},
+    {t:'journal', x:'What does "success" mean to you today, and how has that definition changed over the years?'},
+    {t:'journal', x:'Write a letter to yourself on the first day of your next big chapter — new school, first job, or a move. Include one honest fear and one honest hope.'}
+  ]
+};
+var WPG_LABELS = {
+  k:'Kindergarten', g12:'Grades 1\u20132', g35:'Grades 3\u20135', g68:'Grades 6\u20138', g912:'Grades 9\u201312',
+  narrative:'Narrative', descriptive:'Descriptive', persuasive:'Persuasive', creative:'Creative / Fiction', journal:'Journal'
+};
+function wpgPool(band, type) {
+  var all = WPG_BANK[band] || [];
+  if (type === 'any') return all.slice();
+  return all.filter(function(p){ return p.t === type; });
+}
+function wpgShuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+/* Pure: draw up to `count` prompts from pool with no repeats inside the batch.
+   Prompts in avoidTexts (the immediately previous batch) are only used when
+   the rest of the pool cannot fill the batch on its own. */
+function wpgPickBatch(pool, count, avoidTexts) {
+  if (!pool.length) return [];
+  var n = Math.min(count, pool.length);
+  var fresh = [];
+  var stale = [];
+  for (var i = 0; i < pool.length; i++) {
+    if (avoidTexts.indexOf(pool[i].x) === -1) { fresh.push(pool[i]); } else { stale.push(pool[i]); }
+  }
+  var picks = wpgShuffle(fresh).slice(0, n);
+  if (picks.length < n) {
+    var extra = wpgShuffle(stale);
+    for (var k = 0; picks.length < n; k++) { picks.push(extra[k]); }
+  }
+  return picks;
+}
+
+var wpgCurrent = [];
+var wpgPrevTexts = [];
+var wpgHistory = [];
+
+function wpgRenderHistory() {
+  var wrap = document.getElementById('wpg-history');
+  var list = document.getElementById('wpg-history-list');
+  if (!wpgHistory.length) { wrap.style.display = 'none'; return; }
+  list.innerHTML = '';
+  for (var i = 0; i < wpgHistory.length; i++) {
+    var li = document.createElement('li');
+    li.textContent = wpgHistory[i];
+    list.appendChild(li);
+  }
+  wrap.style.display = 'block';
+}
+
+function wpgBuildPrint(band) {
+  var box = document.getElementById('wpg-print');
+  box.innerHTML = '';
+  var head = document.createElement('h2');
+  head.textContent = 'Writing worksheet';
+  box.appendChild(head);
+  var sub = document.createElement('p');
+  sub.className = 'wpg-print-sub';
+  sub.textContent = WPG_LABELS[band] + ' \u00B7 Writing Prompt Generator \u00B7 aitechtrack.com';
+  box.appendChild(sub);
+  for (var i = 0; i < wpgCurrent.length; i++) {
+    var sec = document.createElement('div');
+    sec.className = 'wpg-print-prompt';
+    var pt = document.createElement('p');
+    pt.className = 'wpg-print-text';
+    pt.textContent = (wpgCurrent.length > 1 ? (i + 1) + '. ' : '') + wpgCurrent[i].x;
+    sec.appendChild(pt);
+    for (var l = 0; l < 8; l++) {
+      var line = document.createElement('div');
+      line.className = 'wpg-line';
+      sec.appendChild(line);
+    }
+    box.appendChild(sec);
+  }
+}
+
+function wpgDraw() {
+  var band = document.getElementById('wpg-grade').value;
+  var type = document.getElementById('wpg-type').value;
+  var count = parseInt(document.getElementById('wpg-count-select').value, 10) || 1;
+  var pool = wpgPool(band, type);
+  var picks = wpgPickBatch(pool, count, wpgPrevTexts);
+  if (!picks.length) return;
+  wpgCurrent = picks;
+  wpgPrevTexts = [];
+  for (var i = 0; i < picks.length; i++) { wpgPrevTexts.push(picks[i].x); }
+  for (var h = picks.length - 1; h >= 0; h--) { wpgHistory.unshift(picks[h].x); }
+  wpgHistory = wpgHistory.slice(0, 5);
+
+  var box = document.getElementById('wpg-prompts');
+  box.innerHTML = '';
+  for (var j = 0; j < picks.length; j++) {
+    var p = document.createElement('p');
+    p.className = 'wpg-prompt';
+    p.textContent = (picks.length > 1 ? (j + 1) + '. ' : '') + picks[j].x;
+    box.appendChild(p);
+  }
+  var meta;
+  if (picks.length === 1) {
+    meta = WPG_LABELS[band] + ' \u00B7 ' + WPG_LABELS[picks[0].t];
+  } else {
+    meta = WPG_LABELS[band] + ' \u00B7 ' + (type === 'any' ? 'Mixed types' : WPG_LABELS[type]) + ' \u00B7 ' + picks.length + ' prompts';
+  }
+  document.getElementById('wpg-meta').textContent = meta;
+  document.getElementById('wpg-count').textContent = 'Drawn from ' + pool.length + ' prompts in this selection \u00B7 ' + WPG_BANK[band].length + ' prompts in the ' + WPG_LABELS[band] + ' bank.';
+  document.getElementById('wpg-msg').textContent = '';
+  wpgRenderHistory();
+  wpgBuildPrint(band);
+  document.getElementById('wpg-card').style.display = 'block';
+}
+function wpgPrintWorksheet() {
+  if (!wpgCurrent.length) return;
+  window.print();
+}
+function wpgCopy() {
+  var parts = [];
+  for (var i = 0; i < wpgCurrent.length; i++) { parts.push(wpgCurrent[i].x); }
+  var text = parts.join('\n\n');
+  var msg = document.getElementById('wpg-msg');
+  function done(){ msg.textContent = 'Copied!'; }
+  var clipOk = false;
+  if (navigator.clipboard) { clipOk = !!navigator.clipboard.writeText; }
+  if (clipOk) {
+    navigator.clipboard.writeText(text).then(done, function(){ wpgFallbackCopy(text); done(); });
+  } else { wpgFallbackCopy(text); done(); }
+}
+function wpgFallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
