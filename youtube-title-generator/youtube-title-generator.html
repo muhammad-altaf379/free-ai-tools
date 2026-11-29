@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Title Generator — AI Tech Track</title>
+</head>
+<body>
+<!-- YouTube Title Generator — live at https://aitechtrack.com/free-ai-tools/youtube-title-generator/ -->
+<style>
+    .ytt-wrap{max-width:760px;margin:0 auto;font-family:inherit}
+    .ytt-wrap *{box-sizing:border-box}
+    .ytt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media(max-width:640px){.ytt-grid{grid-template-columns:1fr}}
+    .ytt-field label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+    .ytt-field input,.ytt-field select{width:100%;padding:11px 12px;border:1px solid #d6d3e0;border-radius:10px;font-size:15px;background:#fff;color:#191926}
+    .ytt-field .ytt-hint{font-size:12.5px;color:#6b6880;margin-top:5px}
+    .ytt-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+    .ytt-btn{border:0;cursor:pointer;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:700}
+    .ytt-btn-main{background:linear-gradient(135deg,#4F46E5,#7C3AED);color:#fff}
+    .ytt-btn-ghost{background:#efedf7;color:#3730a3}
+    .ytt-err{display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:10px}
+    .ytt-results{margin-top:14px;display:grid;gap:12px}
+    .ytt-card{border:1px solid #e4e1ef;border-radius:14px;padding:14px 16px;background:#fff}
+    .ytt-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .ytt-title{font-size:17px;font-weight:700;line-height:1.35;color:#191926}
+    .ytt-copy{flex:0 0 auto;border:1px solid #d6d3e0;background:#f6f5fb;color:#3730a3;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}
+    .ytt-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;align-items:center}
+    .ytt-badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+    .ytt-badge-green{background:#dcfce7;color:#166534}
+    .ytt-badge-amber{background:#fef3c7;color:#92400e}
+    .ytt-badge-red{background:#fee2e2;color:#991b1b}
+    .ytt-pattern{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7C3AED}
+    .ytt-preview{font-size:13px;color:#6b6880;margin-top:7px}
+    .ytt-tip{font-size:13.5px;color:#55536b;margin-top:12px}
+  </style>
+
+  <div class="ytt-grid">
+    <div class="ytt-field">
+      <label for="ytt-topic">Your video topic *</label>
+      <input id="ytt-topic" type="text" placeholder="e.g. home workout for beginners" maxlength="90">
+      <div class="ytt-hint">The subject of the video, in a few words.</div>
+    </div>
+    <div class="ytt-field">
+      <label for="ytt-outcome">What viewers get (optional)</label>
+      <input id="ytt-outcome" type="text" placeholder="e.g. lose belly fat at home" maxlength="90">
+      <div class="ytt-hint">The result or payoff your video delivers.</div>
+    </div>
+    <div class="ytt-field">
+      <label for="ytt-audience">Who it is for (optional)</label>
+      <input id="ytt-audience" type="text" placeholder="e.g. busy moms, small channels" maxlength="60">
+    </div>
+    <div class="ytt-field">
+      <label for="ytt-number">A real number from your video (optional)</label>
+      <input id="ytt-number" type="text" placeholder="e.g. 5, 7, 30" maxlength="6">
+      <div class="ytt-hint">Only numbers that are true in your video are ever used.</div>
+    </div>
+    <div class="ytt-field">
+      <label for="ytt-style">Title style</label>
+      <select id="ytt-style">
+        <option value="mixed">Mixed (a spread of styles)</option>
+        <option value="howto">How-To and Guides</option>
+        <option value="list">Lists and Tips</option>
+        <option value="question">Questions</option>
+        <option value="curiosity">Curiosity</option>
+        <option value="story">Tests and Stories</option>
+        <option value="mistakes">Mistakes and Fixes</option>
+      </select>
+    </div>
+    <div class="ytt-field">
+      <label for="ytt-count">How many titles</label>
+      <select id="ytt-count">
+        <option value="10">10 titles</option>
+        <option value="15">15 titles</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="ytt-actions">
+    <button class="ytt-btn ytt-btn-main" id="ytt-generate" type="button">Generate Titles</button>
+    <button class="ytt-btn ytt-btn-ghost" id="ytt-copyall" type="button" style="display:none">Copy All Titles</button>
+  </div>
+  <div class="ytt-err" id="ytt-err">Please enter your video topic first — every title is built from it.</div>
+  <div class="ytt-results" id="ytt-results"></div>
+  <p class="ytt-tip" id="ytt-tip" style="display:none">Tip: keep only the titles whose details match your real video. If a title mentions a number, a time or a result, make sure the video actually delivers it — honest titles keep viewers watching.</p>
+
+<script>
+(function(){
+"use strict";
+// === CORE START ===
+function yttClean(s){ return s.split(" ").filter(function(w){ return w.length > 0; }).join(" ").trim(); }
+function yttCap(s){ return s.length ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+var YTT_SMALL = ["a","an","the","to","of","for","in","on","and","or","vs","with","your","you","at"];
+function yttTitleCase(s){
+  var words = yttClean(s.toLowerCase()).split(" ");
+  var out = words.map(function(w, i){
+    if (i > 0) { if (YTT_SMALL.indexOf(w) > -1) { return w; } }
+    return yttCap(w);
+  });
+  return out.join(" ");
+}
+function yttFormulas(){
+  var Y = new Date().getFullYear();
+  return [
+    {p:"How-To", s:"howto", need:["T"], f:function(c){ return "How to " + c.T + " (Step by Step)"; }},
+    {p:"How-To", s:"howto", need:["T"], f:function(c){ return "How to " + c.T + " — The Right Way"; }},
+    {p:"Guide", s:"howto", need:["T"], f:function(c){ return c.T + ": The Complete Guide"; }},
+    {p:"Guide", s:"howto", need:["T","A"], f:function(c){ return "How to " + c.T + " for " + c.A; }},
+    {p:"How-To", s:"howto", need:["O"], f:function(c){ return "How to " + c.O + " (Even as a Beginner)"; }},
+    {p:"Guide", s:"howto", need:["T"], f:function(c){ return c.T + " Explained: Everything You Need to Know"; }},
+    {p:"List", s:"list", need:["N","T"], f:function(c){ return c.N + " " + c.T + " Tips That Actually Work"; }},
+    {p:"List", s:"list", need:["N","O"], f:function(c){ return c.N + " Proven Ways to " + c.O; }},
+    {p:"List", s:"list", need:["T"], f:function(c){ return "The Best " + c.T + " Tips (That Actually Work)"; }},
+    {p:"List", s:"list", need:["T","A"], f:function(c){ return "Best " + c.T + " Tips for " + c.A; }},
+    {p:"Question", s:"question", need:["T"], f:function(c){ return "Is " + c.T + " Worth It in " + Y + "?"; }},
+    {p:"Question", s:"question", need:["T"], f:function(c){ return c.T + "? Watch This Before You Start"; }},
+    {p:"Question", s:"question", need:["O"], f:function(c){ return "Can You Really " + c.O + "?"; }},
+    {p:"Question", s:"question", need:["T"], f:function(c){ return "Why Is " + c.T + " So Hard? (And How to Fix It)"; }},
+    {p:"Curiosity", s:"curiosity", need:["T"], f:function(c){ return "The Truth About " + c.T + " Nobody Tells You"; }},
+    {p:"Curiosity", s:"curiosity", need:["T"], f:function(c){ return "What I Wish I Knew Before Starting " + c.T; }},
+    {p:"Curiosity", s:"curiosity", need:["T"], f:function(c){ return "Nobody Talks About This Side of " + c.T; }},
+    {p:"Curiosity", s:"curiosity", need:["O"], f:function(c){ return "The Real Reason You Cannot " + c.O + " Yet"; }},
+    {p:"Test", s:"story", need:["T"], f:function(c){ return "I Tried " + c.T + " for 30 Days — Honest Results"; }},
+    {p:"Story", s:"story", need:["T"], f:function(c){ return "I Tried " + c.T + " So You Do Not Have To"; }},
+    {p:"Story", s:"story", need:["T"], f:function(c){ return "My First " + c.T + ": What Went Wrong (and Right)"; }},
+    {p:"Test", s:"story", need:["O"], f:function(c){ return "Trying to " + c.O + " in 7 Days — What Happened"; }},
+    {p:"Mistakes", s:"mistakes", need:["N","T"], f:function(c){ return c.N + " " + c.T + " Mistakes Beginners Always Make"; }},
+    {p:"Mistakes", s:"mistakes", need:["T"], f:function(c){ return "Stop Making These " + c.T + " Mistakes"; }},
+    {p:"Mistakes", s:"mistakes", need:["T"], f:function(c){ return "Why Your " + c.T + " Is Not Working (and How to Fix It)"; }},
+    {p:"Mistakes", s:"mistakes", need:["T"], f:function(c){ return "Stop Doing " + c.T + " Wrong — Do This Instead"; }},
+    {p:"Guide", s:"howto", need:["T"], f:function(c){ return "The Ultimate " + c.T + " Guide (" + Y + ")"; }},
+    {p:"Guide", s:"howto", need:["T","A"], f:function(c){ return c.T + " for " + c.A + ": Start Here"; }}
+  ];
+}
+function yttGenerate(ctx, style, count){
+  var list = yttFormulas();
+  var pool = [];
+  list.forEach(function(item){
+    if (style !== "mixed") { if (item.s !== style) { return; } }
+    var ok = true;
+    item.need.forEach(function(k){ if (!ctx[k]) { ok = false; } });
+    if (!ok) { return; }
+    var title = yttClean(item.f(ctx));
+    if (title.length > 100) { return; }
+    pool.push({title:title, pattern:item.p});
+  });
+  for (var i = pool.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  var seen = {};
+  var out = [];
+  pool.forEach(function(r){
+    var key = r.title.toLowerCase();
+    if (seen[key]) { return; }
+    seen[key] = true;
+    if (out.length >= count) { return; }
+    out.push(r);
+  });
+  return out;
+}
+// === CORE END ===
+function yttBadge(len){
+  if (len > 75) { return {cls:"ytt-badge-red", txt:len + " characters — will be cut short"}; }
+  if (len > 60) { return {cls:"ytt-badge-amber", txt:len + " characters — may trim on phones"}; }
+  return {cls:"ytt-badge-green", txt:len + " characters — shows in full"};
+}
+function yttCopy(text, btn){
+  function done(){ if (btn) { var old = btn.textContent; btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = old; }, 1400); } }
+  function yttFallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch(e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+  if (navigator.clipboard) {
+    if (navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ yttFallback(); });
+      return;
+    }
+  }
+  yttFallback();
+}
+var lastTitles = [];
+function yttRender(results){
+  var box = document.getElementById("ytt-results");
+  box.innerHTML = "";
+  lastTitles = [];
+  results.forEach(function(r){
+    lastTitles.push(r.title);
+    var card = document.createElement("div"); card.className = "ytt-card";
+    var top = document.createElement("div"); top.className = "ytt-card-top";
+    var t = document.createElement("div"); t.className = "ytt-title"; t.textContent = r.title;
+    var b = document.createElement("button"); b.className = "ytt-copy"; b.type = "button"; b.textContent = "Copy";
+    b.addEventListener("click", function(){ yttCopy(r.title, b); });
+    top.appendChild(t); top.appendChild(b);
+    var meta = document.createElement("div"); meta.className = "ytt-meta";
+    var pat = document.createElement("span"); pat.className = "ytt-pattern"; pat.textContent = r.pattern;
+    var bd = yttBadge(r.title.length);
+    var badge = document.createElement("span"); badge.className = "ytt-badge " + bd.cls; badge.textContent = bd.txt;
+    meta.appendChild(pat); meta.appendChild(badge);
+    card.appendChild(top); card.appendChild(meta);
+    if (r.title.length > 60) {
+      var pv = document.createElement("div"); pv.className = "ytt-preview";
+      pv.textContent = "Phone preview: " + r.title.slice(0, 57) + "…";
+      card.appendChild(pv);
+    }
+    box.appendChild(card);
+  });
+  document.getElementById("ytt-copyall").style.display = results.length ? "" : "none";
+  document.getElementById("ytt-tip").style.display = results.length ? "" : "none";
+}
+function yttRun(){
+  var topic = document.getElementById("ytt-topic").value;
+  var err = document.getElementById("ytt-err");
+  if (!yttClean(topic)) { err.style.display = "block"; return; }
+  err.style.display = "none";
+  var outcome = document.getElementById("ytt-outcome").value;
+  var audience = document.getElementById("ytt-audience").value;
+  var number = document.getElementById("ytt-number").value;
+  var ctx = {
+    T: yttTitleCase(topic),
+    O: outcome ? yttTitleCase(outcome) : "",
+    A: audience ? yttTitleCase(audience) : "",
+    N: yttClean(number)
+  };
+  var style = document.getElementById("ytt-style").value;
+  var count = parseInt(document.getElementById("ytt-count").value, 10);
+  yttRender(yttGenerate(ctx, style, count));
+}
+document.getElementById("ytt-generate").addEventListener("click", yttRun);
+document.getElementById("ytt-copyall").addEventListener("click", function(){
+  var btn = this;
+  if (lastTitles.length) { yttCopy(lastTitles.join(String.fromCharCode(10)), btn); }
+});
+})();
+</script>
+</body>
+</html>
