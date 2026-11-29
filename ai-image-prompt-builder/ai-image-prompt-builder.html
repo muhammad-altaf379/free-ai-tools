@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Image Prompt Builder — AI Tech Track</title>
+</head>
+<body>
+<!-- AI Image Prompt Builder — live at https://aitechtrack.com/free-ai-tools/ai-image-prompt-builder/ -->
+<style>
+.aitpb{box-sizing:border-box;max-width:800px;margin:0 auto;padding:14px;border:1px solid #d9dde3;border-radius:12px;background:#ffffff;color:#1f2937;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45}
+.aitpb *{box-sizing:border-box}
+.aitpb-note{background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:10px 12px;font-size:14px;margin:0 0 14px}
+.aitpb-sec{margin:0 0 16px}
+.aitpb-h{font-weight:700;font-size:15px;margin:0 0 8px}
+.aitpb-sub{font-size:13px;color:#4b5563;margin:4px 0 0}
+.aitpb-chips{display:flex;flex-wrap:wrap;gap:8px}
+.aitpb-chip{min-height:40px;padding:8px 12px;border:1px solid #c5cad3;border-radius:999px;background:#f9fafb;color:#1f2937;font-family:inherit;font-size:14px;line-height:1.2;cursor:pointer}
+.aitpb-chip.aitpb-on{background:#4338ca;border-color:#4338ca;color:#ffffff}
+.aitpb input[type=text],.aitpb select,.aitpb textarea{width:100%;min-height:44px;padding:10px;border:1px solid #c5cad3;border-radius:8px;font-size:16px;background:#ffffff;color:#1f2937;font-family:inherit}
+.aitpb textarea{min-height:110px;resize:vertical}
+.aitpb label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+.aitpb-check{font-weight:400 !important;margin:10px 0 0 !important}
+.aitpb-check input{margin-right:8px;width:18px;height:18px;vertical-align:middle}
+.aitpb-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:600px){.aitpb-grid{grid-template-columns:1fr 1fr}}
+.aitpb input[type=range]{width:100%}
+.aitpb-btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid #4338ca;background:#ffffff;color:#4338ca;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.aitpb-btn.aitpb-pri{background:#4338ca;color:#ffffff}
+.aitpb-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.aitpb-readout{font-size:13px;color:#4b5563;margin:6px 0 0}
+.aitpb-status{min-height:20px;font-size:14px;color:#047857;margin-top:6px}
+.aitpb-hi{border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin:0 0 8px;background:#f9fafb}
+.aitpb-hmeta{font-size:12px;color:#6b7280;margin:0 0 4px}
+.aitpb-htext{font-size:14px;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.aitpb-hbtn{min-height:36px;padding:6px 12px;margin-right:6px;border-radius:8px;border:1px solid #c5cad3;background:#ffffff;color:#1f2937;font-family:inherit;font-size:13px;cursor:pointer}
+</style>
+
+<div class="aitpb-note"><strong>Honest note:</strong> this is a vocabulary assembler, not an AI. It joins the words you pick into a prompt in a fixed order, right in your browser. Nothing is generated or sent anywhere, and your history lasts only until you close the page.</div>
+
+
+<div class="aitpb-sec">
+<div class="aitpb-h">1. Start from a scene (optional)</div>
+<div id="aitpb-presets" class="aitpb-chips"></div>
+<div class="aitpb-row"><button type="button" id="aitpb-surprise" class="aitpb-btn">Surprise me</button></div>
+</div>
+
+<div class="aitpb-sec">
+<div class="aitpb-h">2. Pick your image model</div>
+<div id="aitpb-models" class="aitpb-chips"></div>
+<div id="aitpb-editwrap"><label class="aitpb-check"><input type="checkbox" id="aitpb-edit"> Edit my own photo instead (upload it to Gemini first, then paste the prompt)</label></div>
+</div>
+
+<div class="aitpb-sec">
+<label for="aitpb-subject" id="aitpb-sublabel">3. Subject (one line)</label>
+<input type="text" id="aitpb-subject" maxlength="300" autocomplete="off">
+<div id="aitpb-keepwrap" style="display:none">
+<div class="aitpb-h" style="margin-top:10px">Keep unchanged</div>
+<div id="aitpb-keep" class="aitpb-chips"></div>
+</div>
+</div>
+
+<div class="aitpb-sec">
+<div class="aitpb-h">4. Style choices</div>
+<div id="aitpb-banks" class="aitpb-grid"></div>
+<div id="aitpb-aspectwrap" style="margin-top:10px">
+<label for="aitpb-aspect">Aspect ratio (by use)</label>
+<select id="aitpb-aspect"></select>
+<div class="aitpb-sub" id="aitpb-aspnote"></div>
+</div>
+<div id="aitpb-mjwrap" style="display:none;margin-top:10px">
+<label for="aitpb-sty" id="aitpb-styl">Stylize: 100</label>
+<input type="range" id="aitpb-sty" min="0" max="1000" step="10" value="100">
+
+<label for="aitpb-chaos" id="aitpb-chaosl" style="margin-top:8px">Chaos: 0</label>
+<input type="range" id="aitpb-chaos" min="0" max="100" step="1" value="0">
+<div class="aitpb-sub">Sliders are only written into the prompt when moved off their defaults.</div>
+</div>
+</div>
+
+<div class="aitpb-sec">
+<div class="aitpb-h">5. Things to avoid</div>
+<div id="aitpb-avoid" class="aitpb-chips"></div>
+<label for="aitpb-free" style="margin-top:10px">Extra items to avoid (separate with commas)</label>
+<input type="text" id="aitpb-free" maxlength="200" autocomplete="off">
+</div>
+
+<div class="aitpb-row">
+<button type="button" id="aitpb-build" class="aitpb-btn aitpb-pri">Build Prompt</button>
+<button type="button" id="aitpb-example" class="aitpb-btn">Try an example</button>
+<button type="button" id="aitpb-reset" class="aitpb-btn">Reset</button>
+</div>
+<div class="aitpb-status" id="aitpb-status" aria-live="polite"></div>
+
+<div class="aitpb-sec" id="aitpb-outsec" style="display:none">
+<div class="aitpb-h">Your prompt</div>
+<textarea id="aitpb-out" readonly></textarea>
+<div class="aitpb-readout" id="aitpb-readout"></div>
+<div id="aitpb-negwrap" style="display:none;margin-top:10px">
+<div class="aitpb-h">Negative prompt</div>
+<textarea id="aitpb-neg" readonly style="min-height:70px"></textarea>
+</div>
+<div class="aitpb-row">
+<button type="button" id="aitpb-copy" class="aitpb-btn aitpb-pri">Copy Prompt</button>
+<button type="button" id="aitpb-copyneg" class="aitpb-btn" style="display:none">Copy Negative Prompt</button>
+<button type="button" id="aitpb-dl" class="aitpb-btn">Download (.txt)</button>
+
+</div>
+</div>
+
+<div class="aitpb-sec" id="aitpb-histsec" style="display:none">
+<div class="aitpb-h">Recent builds (this visit only)</div>
+<div id="aitpb-hist"></div>
+</div>
+
+<script>
+(function(){
+var DD=String.fromCharCode(45,45);
+var NL=String.fromCharCode(10);
+var KEYS=['comp','lens','medium','light','palette','mood','detail'];
+var UI=['medium','comp','lens','light','palette','mood','detail'];
+var BANKS={
+medium:{label:'Medium / style',opts:['photorealistic photograph','cinematic film still','studio product photograph','3D render','digital illustration','anime illustration','oil painting','watercolour painting','pencil sketch']},
+comp:{label:'Composition / camera',opts:['close-up portrait framing','wide establishing shot','centered symmetrical composition','rule-of-thirds composition','overhead flat lay view','low-angle hero shot','shallow depth of field with a blurred background']},
+lens:{label:'Lens',opts:['35mm lens','50mm lens','85mm portrait lens','24mm wide-angle lens','100mm macro lens','telephoto lens']},
+light:{label:'Lighting',opts:['soft natural window light','golden hour sunlight','dramatic studio lighting','neon glow lighting','low-key moody lighting','bright high-key lighting','backlit rim lighting']},
+palette:{label:'Colour palette',opts:['warm earthy tones','cool blue tones','vibrant saturated colours','muted pastel colours','black and white monochrome','teal and orange contrast','soft neutral tones']},
+mood:{label:'Mood',opts:['calm and serene','energetic and bold','dramatic and cinematic','warm and nostalgic','dark and mysterious','playful and cheerful','clean and professional']},
+detail:{label:'Detail level',opts:['minimalist and clean','simple','moderately detailed','highly detailed','intricate and ultra-detailed']}
+};
+var LABELS={comp:'Composition: ',lens:'Lens: ',medium:'Medium: ',light:'Lighting: ',palette:'Colour palette: ',mood:'Mood: ',detail:'Detail level: '};
+var AVOID=['blurry','low quality','distorted hands','extra fingers','watermark','text','deformed','oversaturated'];
+var KEEP=['face and identity','pose','background','clothing','hairstyle','lighting','composition','text and logos'];
+var RATIOS=[['1:1','Square (profile pictures, products)'],['16:9','Landscape (YouTube thumbnails, banners)'],['4:5','Portrait (Instagram posts)'],['2:3','Tall (Pinterest, posters)'],['21:9','Ultra-wide (cinematic headers)']];
+var MODELS=[['gemini','Gemini (Nano Banana)'],['mj','Midjourney'],['sd','Stable Diffusion'],['flux','Flux'],['dalle','DALL·E']];
+var MNAME={};
+MODELS.forEach(function(m){MNAME[m[0]]=m[1];});
+var PRESETS=[
+{n:'Product shot',s:'a matte black wireless headphone on a white pedestal',b:[3,5,3,3,7,7,4],r:'1:1',a:['blurry','low quality','watermark','text']},
+
+{n:'YouTube thumbnail',s:'a shocked creator pointing at a glowing laptop screen',b:[1,2,1,3,3,2,4],r:'16:9',a:['blurry','low quality','watermark','text']},
+{n:'Portrait',s:'a woman laughing by a sunlit window, natural skin texture',b:[1,3,1,1,1,4,4],r:'4:5',a:['distorted hands','extra fingers','deformed','blurry','watermark']},
+{n:'Anime character',s:'a silver-haired swordswoman standing on a rooftop at night',b:[6,0,6,4,3,3,4],r:'2:3',a:['low quality','deformed','extra fingers','watermark','text']},
+{n:'Food photo',s:'a stack of fluffy pancakes with berries and syrup',b:[7,5,1,1,1,4,4],r:'4:5',a:['blurry','oversaturated','watermark','text']},
+{n:'Interior',s:'a bright modern living room with a large sofa and plants',b:[2,4,1,6,7,7,3],r:'16:9',a:['blurry','low quality','watermark','text']},
+{n:'Fantasy landscape',s:'a floating island with a waterfall above a misty valley',b:[2,4,5,2,6,3,5],r:'21:9',a:['low quality','watermark','text']},
+{n:'Photo edit: golden hour',edit:true,s:'change the lighting to warm golden hour sunlight and soften the background',b:[0,0,0,2,1,4,0],r:'1:1',a:['blurry','watermark'],k:['face and identity','pose','clothing']},
+{n:'Photo edit: clean backdrop',edit:true,s:'replace the background with a clean white studio backdrop',b:[0,0,0,0,0,7,0],r:'1:1',a:['watermark','text'],k:['face and identity','pose','clothing','hairstyle']}
+];
+var EXAMPLE={s:'a lighthouse on a rocky coast at dawn',b:[2,4,1,2,6,3,4],r:'16:9',a:['blurry','watermark']};
+var RSUBJ=['a red fox sitting in a snowy forest','a vintage camera on a wooden desk','a futuristic city street after rain','a steaming cup of coffee on a windowsill','an astronaut walking through a field of flowers','a cozy cabin beside a mountain lake','a street food vendor at night','a ceramic vase with dried flowers'];
+var RED=['remove the people in the background','make the sky a dramatic sunset','turn the photo into a clean product shot on a plain background','brighten the photo and make the colours richer'];
+
+var model='gemini';
+var built=false;
+var hist=[];
+var timer=null;
+
+function $(id){return document.getElementById(id);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function cap(t){return t.charAt(0).toUpperCase()+t.slice(1);}
+function show(el,f){el.style.display=f?'':'none';}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls){e.className=cls;}if(txt!==undefined){e.textContent=txt;}return e;}
+function say(msg){
+$('aitpb-status').textContent=msg;
+if(timer){clearTimeout(timer);}
+timer=setTimeout(function(){$('aitpb-status').textContent='';},2800);
+}
+function endDot(s){var c=s.charAt(s.length-1);if(c==='.'||c==='!'||c==='?'){return s;}return s+'.';}
+function stripDot(s){var c=s.charAt(s.length-1);if(c==='.'){return s.slice(0,s.length-1);}return s;}
+function addUnique(arr,v){if(v.length>0){if(arr.indexOf(v)===-1){arr.push(v);}}}
+
+
+function setOn(b,f){
+if(f){b.classList.add('aitpb-on');}else{b.classList.remove('aitpb-on');}
+b.setAttribute('aria-pressed',f?'true':'false');
+}
+function isOn(b){return b.classList.contains('aitpb-on');}
+function onVals(box){
+var r=[];
+Array.prototype.forEach.call(box.children,function(b){if(isOn(b)){r.push(b.getAttribute('data-val'));}});
+return r;
+}
+function chip(parent,label,val,fn){
+var b=mk('button','aitpb-chip',label);
+b.type='button';
+b.setAttribute('data-val',val);
+b.setAttribute('aria-pressed','false');
+b.onclick=fn;
+parent.appendChild(b);
+return b;
+}
+
+function setModel(id){
+model=id;
+Array.prototype.forEach.call($('aitpb-models').children,function(b){setOn(b,b.getAttribute('data-val')===id);});
+}
+
+function applyMode(){
+var gem=(model==='gemini');
+if(!gem){$('aitpb-edit').checked=false;}
+var edit=gem?$('aitpb-edit').checked:false;
+show($('aitpb-editwrap'),gem);
+show($('aitpb-mjwrap'),model==='mj');
+show($('aitpb-negwrap'),model==='sd');
+
+show($('aitpb-copyneg'),model==='sd');
+show($('aitpb-keepwrap'),edit);
+show($('aitpb-aspectwrap'),!edit);
+show($('aitpb-r-comp'),!edit);
+show($('aitpb-r-lens'),!edit);
+if(edit){
+$('aitpb-sublabel').textContent='3. What should change in your photo?';
+$('aitpb-subject').placeholder='e.g. replace the background with a clean white studio backdrop';
+}else{
+$('aitpb-sublabel').textContent='3. Subject (one line)';
+$('aitpb-subject').placeholder='e.g. a red fox sitting in a snowy forest';
+}
+var note='Added to the prompt as a sentence when it is not 1:1. Image tools may pick the closest supported size.';
+if(model==='mj'){note='Written as the '+DD+'ar parameter.';}
+if(model==='sd'){note='Stable Diffusion sets size in its own tool, so this is not added to the prompt. Use it as a reminder.';}
+$('aitpb-aspnote').textContent=note;
+}
+
+function avoidList(){
+var r=[];
+onVals($('aitpb-avoid')).forEach(function(v){addUnique(r,v);});
+$('aitpb-free').value.split(',').forEach(function(p){addUnique(r,p.trim());});
+return r;
+}
+
+function readState(){
+var gem=(model==='gemini');
+var s={model:model,edit:gem?$('aitpb-edit').checked:false,subject:$('aitpb-subject').value.trim(),banks:{},aspect:$('aitpb-aspect').value,stylize:Number($('aitpb-sty').value),chaos:Number($('aitpb-chaos').value),avoid:avoidList(),keep:onVals($('aitpb-keep'))};
+KEYS.forEach(function(k){s.banks[k]=Number($('aitpb-b-'+k).value);});
+return s;
+}
+
+
+function setState(s){
+setModel(s.model);
+$('aitpb-edit').checked=s.edit;
+applyMode();
+$('aitpb-subject').value=s.subject;
+KEYS.forEach(function(k){$('aitpb-b-'+k).value=String(s.banks[k]);});
+$('aitpb-aspect').value=s.aspect;
+$('aitpb-sty').value=String(s.stylize);
+$('aitpb-chaos').value=String(s.chaos);
+$('aitpb-styl').textContent='Stylize: '+s.stylize;
+$('aitpb-chaosl').textContent='Chaos: '+s.chaos;
+Array.prototype.forEach.call($('aitpb-avoid').children,function(b){setOn(b,s.avoid.indexOf(b.getAttribute('data-val'))!==-1);});
+var extra=[];
+s.avoid.forEach(function(v){if(AVOID.indexOf(v)===-1){extra.push(v);}});
+$('aitpb-free').value=extra.join(', ');
+Array.prototype.forEach.call($('aitpb-keep').children,function(b){setOn(b,s.keep.indexOf(b.getAttribute('data-val'))!==-1);});
+}
+
+function banksFrom(arr){
+var o={};
+KEYS.forEach(function(k,i){o[k]=arr[i];});
+return o;
+}
+
+function compose(s){
+var parts={};
+KEYS.forEach(function(k){
+var idx=s.banks[k];
+var v=(idx>0)?BANKS[k].opts[idx-1]:'';
+if(s.edit){if(k==='comp'){v='';}if(k==='lens'){v='';}}
+parts[k]=v;
+});
+
+var m=s.model;
+var sub=s.subject;
+var main='';
+var neg='';
+var av=s.avoid;
+var ratioOn=(s.aspect!=='1:1');
+var items;
+if(m==='gemini'){
+var out=[];
+if(s.edit){
+out.push('Edit the attached photo: '+endDot(sub));
+var look=[];
+['medium','light','palette','mood','detail'].forEach(function(k){if(parts[k]){look.push(parts[k]);}});
+if(look.length>0){out.push('Apply this look: '+look.join(', ')+'.');}
+if(s.keep.length>0){out.push('Keep unchanged: '+s.keep.join(', ')+'. Do not alter anything else in the photo.');}
+else{out.push('Leave everything else in the photo unchanged.');}
+if(av.length>0){out.push('Do not add: '+av.join(', ')+'.');}
+}else{
+out.push('Create an image of '+endDot(sub));
+KEYS.forEach(function(k){if(parts[k]){out.push(LABELS[k]+parts[k]+'.');}});
+if(ratioOn){out.push('Aspect ratio: '+s.aspect+'.');}
+if(av.length>0){out.push('Keep the image free of '+av.join(', ')+'.');}
+}
+main=out.join(' ');
+}else if(m==='flux'||m==='dalle'){
+items=[stripDot(sub)];
+KEYS.forEach(function(k){if(parts[k]){items.push(parts[k]);}});
+main=items.join(', ')+'.';
+if(ratioOn){main=main+' Aspect ratio '+s.aspect+'.';}
+if(av.length>0){main=main+' Avoid '+av.join(', ')+'.';}
+}else{
+items=[stripDot(sub)];
+
+KEYS.forEach(function(k){if(parts[k]){items.push(parts[k]);}});
+main=items.join(', ');
+if(m==='mj'){
+main=main+' '+DD+'ar '+s.aspect;
+if(s.stylize!==100){main=main+' '+DD+'stylize '+s.stylize;}
+if(s.chaos!==0){main=main+' '+DD+'chaos '+s.chaos;}
+if(av.length>0){main=main+' '+DD+'no '+av.join(', ');}
+}else{
+neg=av.join(', ');
+}
+}
+return {main:main,neg:neg};
+}
+
+function readoutText(main,m){
+var words=0;
+main.split(' ').forEach(function(w){if(w.length>0){words+=1;}});
+var chars=main.length;
+var hint='';
+if(m==='mj'){
+hint=(words>60)?'Long for Midjourney, which tends to favour concise prompts.':'Good length for Midjourney.';
+}else if(m==='sd'){
+var tok=Math.ceil(chars/3.5);
+hint='About '+tok+' tokens (rough estimate). ';
+hint=hint+((tok>75)?'Older Stable Diffusion models read about 75 tokens at a time, so trim if the end is ignored.':'Inside the classic 75 token window.');
+}else{
+if(words<8){hint='Short: add a style or lighting choice for more control.';}
+else if(words>150){hint='Long: trim if results drift.';}
+else{hint='Good length for this model.';}
+}
+return words+' words, '+chars+' characters. '+hint;
+}
+
+
+function renderHist(){
+var box=$('aitpb-hist');
+box.innerHTML='';
+show($('aitpb-histsec'),hist.length>0);
+hist.forEach(function(h){
+var d=mk('div','aitpb-hi');
+d.appendChild(mk('div','aitpb-hmeta',MNAME[h.state.model]+(h.state.edit?' (photo edit)':'')));
+d.appendChild(mk('div','aitpb-htext',h.main));
+var c=mk('button','aitpb-hbtn','Copy');
+c.type='button';
+c.onclick=function(){copyText(h.main,'Copied from history');};
+var r=mk('button','aitpb-hbtn','Restore');
+r.type='button';
+r.onclick=function(){setState(h.state);built=true;doBuild(false);say('Settings restored');};
+d.appendChild(c);
+d.appendChild(r);
+box.appendChild(d);
+});
+}
+
+function doBuild(addHist){
+var s=readState();
+if(s.subject.length===0){
+say('Type a subject first, or pick a scene above.');
+$('aitpb-subject').focus();
+return;
+}
+var r=compose(s);
+$('aitpb-out').value=r.main;
+$('aitpb-neg').value=(r.neg.length>0)?r.neg:'';
+$('aitpb-neg').placeholder='Pick items to avoid above and they appear here.';
+
+$('aitpb-readout').textContent=readoutText(r.main,s.model);
+show($('aitpb-outsec'),true);
+built=true;
+if(addHist){
+var top=hist.length>0?hist[0]:null;
+var same=false;
+if(top){if(top.main===r.main){same=true;}}
+if(!same){
+hist.unshift({main:r.main,neg:r.neg,state:s});
+if(hist.length>8){hist.pop();}
+renderHist();
+}
+}
+}
+
+function refresh(){if(built){doBuild(false);}}
+
+function copyText(t,okMsg){
+if(t.length===0){say('Build a prompt first.');return;}
+var done=function(){say(okMsg);};
+var fb=function(){
+var ta=document.createElement('textarea');
+ta.value=t;
+ta.style.position='fixed';
+ta.style.opacity='0';
+document.body.appendChild(ta);
+ta.focus();
+ta.select();
+try{ta.setSelectionRange(0,t.length);}catch(e1){}
+try{document.execCommand('copy');done();}catch(e2){say('Copy failed. Select the text and copy it by hand.');}
+document.body.removeChild(ta);
+};
+
+if(navigator.clipboard){
+if(navigator.clipboard.writeText){
+navigator.clipboard.writeText(t).then(done,fb);
+return;
+}
+}
+fb();
+}
+
+function download(){
+var main=$('aitpb-out').value;
+if(main.length===0){say('Build a prompt first.');return;}
+var txt='Model: '+MNAME[model]+NL+NL+main;
+if(model==='sd'){
+var n=$('aitpb-neg').value;
+if(n.length>0){txt=txt+NL+NL+'Negative prompt:'+NL+n;}
+}
+var blob=new Blob([txt],{type:'text/plain'});
+var url=URL.createObjectURL(blob);
+var a=document.createElement('a');
+a.href=url;
+a.download='image-prompt.txt';
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+setTimeout(function(){URL.revokeObjectURL(url);},1000);
+say('Download started');
+}
+
+function presetState(p){
+var isEdit=p.edit?true:false;
+return {model:isEdit?'gemini':model,edit:isEdit,subject:p.s,banks:banksFrom(p.b),aspect:p.r||'1:1',stylize:100,chaos:0,avoid:p.a.slice(),keep:p.k?p.k.slice():[]};
+
+}
+
+function runState(s){
+setState(s);
+doBuild(true);
+}
+
+function surprise(){
+var gem=(model==='gemini');
+var edit=gem?$('aitpb-edit').checked:false;
+var cur=$('aitpb-subject').value.trim();
+var subj=cur;
+if(subj.length===0){subj=edit?pick(RED):pick(RSUBJ);}
+var arr=[];
+KEYS.forEach(function(k){
+var n=BANKS[k].opts.length;
+arr.push(Math.random()>0.25?1+Math.floor(Math.random()*n):0);
+});
+var av=[];
+var count=2+Math.floor(Math.random()*2);
+while(av.length!==count){addUnique(av,pick(AVOID));}
+var keep=[];
+if(edit){keep=['face and identity','pose'];}
+var s={model:model,edit:edit,subject:subj,banks:banksFrom(arr),aspect:pick(RATIOS)[0],stylize:100,chaos:0,avoid:av,keep:keep};
+runState(s);
+}
+
+function resetAll(){
+var s={model:model,edit:$('aitpb-edit').checked,subject:'',banks:banksFrom([0,0,0,0,0,0,0]),aspect:'1:1',stylize:100,chaos:0,avoid:[],keep:[]};
+setState(s);
+built=false;
+show($('aitpb-outsec'),false);
+
+$('aitpb-out').value='';
+$('aitpb-neg').value='';
+say('Cleared');
+}
+
+function init(){
+PRESETS.forEach(function(p){
+chip($('aitpb-presets'),p.n,p.n,function(){runState(presetState(p));});
+});
+MODELS.forEach(function(m){
+chip($('aitpb-models'),m[1],m[0],function(){setModel(m[0]);applyMode();refresh();});
+});
+UI.forEach(function(k){
+var wrap=mk('div','');
+wrap.id='aitpb-r-'+k;
+var lab=mk('label','',BANKS[k].label);
+lab.setAttribute('for','aitpb-b-'+k);
+var sel=document.createElement('select');
+sel.id='aitpb-b-'+k;
+var o0=mk('option','','No preference');
+o0.value='0';
+sel.appendChild(o0);
+BANKS[k].opts.forEach(function(t,i){
+var o=mk('option','',cap(t));
+o.value=String(i+1);
+sel.appendChild(o);
+});
+sel.onchange=refresh;
+wrap.appendChild(lab);
+wrap.appendChild(sel);
+$('aitpb-banks').appendChild(wrap);
+});
+
+RATIOS.forEach(function(r){
+var o=mk('option','',r[0]+' - '+r[1]);
+o.value=r[0];
+$('aitpb-aspect').appendChild(o);
+});
+AVOID.forEach(function(a){
+chip($('aitpb-avoid'),a,a,function(){setOn(this,!isOn(this));refresh();});
+});
+KEEP.forEach(function(a){
+chip($('aitpb-keep'),a,a,function(){setOn(this,!isOn(this));refresh();});
+});
+$('aitpb-aspect').onchange=refresh;
+$('aitpb-free').oninput=refresh;
+$('aitpb-subject').oninput=refresh;
+$('aitpb-subject').onkeydown=function(e){if(e.key==='Enter'){doBuild(true);}};
+$('aitpb-edit').onchange=function(){applyMode();refresh();};
+$('aitpb-sty').oninput=function(){$('aitpb-styl').textContent='Stylize: '+$('aitpb-sty').value;refresh();};
+$('aitpb-chaos').oninput=function(){$('aitpb-chaosl').textContent='Chaos: '+$('aitpb-chaos').value;refresh();};
+$('aitpb-build').onclick=function(){doBuild(true);};
+$('aitpb-example').onclick=function(){runState(presetState(EXAMPLE));};
+$('aitpb-reset').onclick=resetAll;
+$('aitpb-surprise').onclick=surprise;
+$('aitpb-copy').onclick=function(){copyText($('aitpb-out').value,'Prompt copied');};
+$('aitpb-copyneg').onclick=function(){copyText($('aitpb-neg').value,'Negative prompt copied');};
+$('aitpb-dl').onclick=download;
+setModel('gemini');
+applyMode();
+}
+init();
+})();
+</script>
+</body>
+</html>
