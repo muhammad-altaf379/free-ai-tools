@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suno AI Music Prompt Builder — AI Tech Track</title>
+</head>
+<body>
+<!-- Suno AI Music Prompt Builder — live at https://aitechtrack.com/free-ai-tools/suno-ai-music-prompt-builder/ -->
+<style>
+  .smp-wrap { max-width: 860px; margin: 0 auto; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #1e293b; }
+  .smp-wrap h2 { font-size: 1.6rem; margin-bottom: .4rem; }
+  .smp-wrap p.sub { color: #64748b; margin-top: 0; margin-bottom: 1.2rem; line-height: 1.55; }
+  .smp-card { background: #F8FAFC; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 1.2rem; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 30px rgba(15,23,42,.06); }
+  .smp-field { margin-bottom: 1rem; }
+  .smp-field label { display: block; font-weight: 600; margin-bottom: .35rem; font-size: .95rem; }
+  .smp-field label .opt { font-weight: 400; color: #64748b; font-size: .85rem; }
+  .smp-field input[type="text"], .smp-field select, .smp-out {
+    width: 100%; padding: .7rem .8rem; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    font-size: 1rem; box-sizing: border-box; background: #fff; font-family: inherit;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .smp-field input[type="text"]:focus, .smp-field select:focus, .smp-out:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.18); }
+  .smp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+  .smp-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .9rem; }
+  @media (max-width: 700px) { .smp-grid, .smp-grid3 { grid-template-columns: 1fr; } }
+  .smp-btn {
+    display: inline-block; background: linear-gradient(135deg,#4F46E5,#7C3AED); color: #fff; border: none; cursor: pointer;
+    padding: .7rem 1.4rem; border-radius: 10px; font-size: .95rem; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(79,70,229,.28); transition: background .15s ease, box-shadow .15s ease;
+  }
+  .smp-btn:hover { background: linear-gradient(135deg,#4338CA,#6D28D9); box-shadow: 0 6px 18px rgba(79,70,229,.34); }
+  .smp-btn.secondary { background: #fff; color: #1e293b; border: 1.5px solid #cbd5e1; margin-left: .5rem; box-shadow: none; transition: border-color .15s ease, color .15s ease, background .15s ease; }
+  .smp-btn.secondary:hover { background: #EEF2FF; border-color: #4F46E5; color: #4F46E5; }
+  .smp-btn.small { padding: .35rem .8rem; font-size: .83rem; border-radius: 8px; margin-left: 0; }
+  .smp-msg { margin-left: .6rem; color: #16a34a; font-weight: 600; font-size: .9rem; }
+  .smp-error { display: none; margin-top: 1rem; background: #FEF2F2; border: 1.5px solid #DC2626; border-radius: 10px; padding: .7rem .9rem; font-size: .92rem; color: #991B1B; }
+  .smp-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .smp-chip {
+    background: #fff; border: 1.5px solid #cbd5e1; color: #1e293b; border-radius: 999px;
+    padding: .38rem .85rem; font-size: .88rem; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .smp-chip:hover { border-color: #4F46E5; color: #4F46E5; }
+  .smp-chip:focus { outline: none; box-shadow: 0 0 0 3px rgba(79,70,229,.18); border-color: #4F46E5; }
+  .smp-chip.on { background: linear-gradient(135deg,#4F46E5,#7C3AED); border-color: #4F46E5; color: #fff; }
+  .smp-results { margin-top: 1.3rem; }
+  .smp-outlabel { display: block; font-weight: 700; font-size: .95rem; margin: 1rem 0 .35rem; }
+  .smp-outlabel .opt { font-weight: 400; color: #64748b; font-size: .85rem; }
+  .smp-out { line-height: 1.55; resize: vertical; }
+  .smp-count { color: #64748b; font-size: .85rem; margin-top: .35rem; }
+  .smp-note { font-size: .85rem; color: #64748b; margin-top: 1.1rem; line-height: 1.55; }
+</style>
+<div class="smp-wrap">
+  <h2>Suno AI Music Prompt Builder</h2>
+  <p class="sub">Describe the song once — genre, mood, tempo, vocals, instruments — and get both of Suno&#8217;s Custom-mode fields back, finished: the style prompt for the Style box, and a structured lyrics scaffold with verse and chorus tags for the Lyrics box.</p>
+
+  <div class="smp-card">
+    <div class="smp-grid">
+      <div class="smp-field">
+        <label for="smp-genre">Genre</label>
+        <select id="smp-genre" onchange="smpMaybeRender()">
+          <option value="">Choose a genre…</option>
+          <option value="indiepop" selected>Indie pop</option>
+          <option value="folk">Acoustic folk</option>
+          <option value="rock">Indie rock</option>
+          <option value="lofi">Lo-fi hip hop</option>
+          <option value="edm">Electronic / EDM</option>
+          <option value="house">Deep house</option>
+          <option value="rnb">Rhythm and blues / soul</option>
+          <option value="country">Country</option>
+          <option value="jazz">Jazz</option>
+          <option value="cinematic">Cinematic / soundtrack</option>
+          <option value="ambient">Ambient</option>
+          <option value="pop">Pop</option>
+        </select>
+      </div>
+      <div class="smp-field">
+        <label for="smp-subgenre">Subgenre / flavour <span class="opt">(optional — &#8220;dream pop&#8221;, &#8220;Americana&#8221;, &#8220;boom bap&#8221;)</span></label>
+        <input type="text" id="smp-subgenre" placeholder="e.g. dream pop">
+      </div>
+    </div>
+    <div class="smp-grid3">
+      <div class="smp-field">
+        <label for="smp-mood">Mood</label>
+        <select id="smp-mood" onchange="smpMaybeRender()">
+          <option value="">No preference</option>
+          <option value="uplifting" selected>Uplifting and hopeful</option>
+          <option value="melancholic">Melancholic and reflective</option>
+          <option value="romantic">Romantic and warm</option>
+          <option value="energetic">Energetic and confident</option>
+          <option value="chill">Chill and relaxed</option>
+          <option value="dark">Dark and moody</option>
+          <option value="nostalgic">Nostalgic</option>
+          <option value="playful">Playful and fun</option>
+        </select>
+      </div>
+      <div class="smp-field">
+        <label for="smp-tempo">Tempo</label>
+        <select id="smp-tempo" onchange="smpMaybeRender()">
+          <option value="">No preference</option>
+          <option value="slow">Slow ballad (about 60–80 BPM)</option>
+          <option value="mid" selected>Mid-tempo (about 90–110 BPM)</option>
+          <option value="upbeat">Upbeat (about 115–130 BPM)</option>
+          <option value="fast">Fast (140 BPM and up)</option>
+        </select>
+      </div>
+      <div class="smp-field">
+        <label for="smp-bpm">Exact BPM <span class="opt">(optional — overrides tempo)</span></label>
+        <input type="text" id="smp-bpm" inputmode="numeric" placeholder="e.g. 96">
+      </div>
+    </div>
+    <div class="smp-field">
+      <label>Instruments <span class="opt">(tap the ones you want in the mix — output order is fixed, whatever order you tap in)</span></label>
+      <div class="smp-chips" id="smp-inst-chips">
+        <button type="button" class="smp-chip" data-inst="piano" onclick="smpToggleInst('piano', this)">Piano</button>
+        <button type="button" class="smp-chip" data-inst="acoustic" onclick="smpToggleInst('acoustic', this)">Acoustic guitar</button>
+        <button type="button" class="smp-chip" data-inst="electric" onclick="smpToggleInst('electric', this)">Electric guitar</button>
+        <button type="button" class="smp-chip" data-inst="synth" onclick="smpToggleInst('synth', this)">Warm synth pads</button>
+        <button type="button" class="smp-chip" data-inst="strings" onclick="smpToggleInst('strings', this)">Strings</button>
+        <button type="button" class="smp-chip" data-inst="drums" onclick="smpToggleInst('drums', this)">Soft drums</button>
+        <button type="button" class="smp-chip" data-inst="bass" onclick="smpToggleInst('bass', this)">Deep bass</button>
+        <button type="button" class="smp-chip" data-inst="beat" onclick="smpToggleInst('beat', this)">Electronic beat</button>
+      </div>
+    </div>
+    <div class="smp-grid3">
+      <div class="smp-field">
+        <label for="smp-vocal">Vocals</label>
+        <select id="smp-vocal" onchange="smpMaybeRender()">
+          <option value="">No preference</option>
+          <option value="female" selected>Female vocals</option>
+          <option value="male">Male vocals</option>
+          <option value="duet">Duet (female and male)</option>
+          <option value="choir">Choir / group vocals</option>
+          <option value="rap">Rap / spoken verses</option>
+          <option value="instrumental">Instrumental (no vocals)</option>
+        </select>
+      </div>
+      <div class="smp-field">
+        <label for="smp-vocalstyle">Vocal style</label>
+        <select id="smp-vocalstyle" onchange="smpMaybeRender()">
+          <option value="">No preference</option>
+          <option value="breathy" selected>Breathy and intimate</option>
+          <option value="powerful">Powerful and soaring</option>
+          <option value="soft">Soft and gentle</option>
+          <option value="raspy">Raspy and raw</option>
+          <option value="soulful">Soulful</option>
+        </select>
+      </div>
+      <div class="smp-field">
+        <label for="smp-lang">Lyric language</label>
+        <select id="smp-lang" onchange="smpMaybeRender()">
+          <option value="">English (default)</option>
+          <option value="spanish">Spanish</option>
+          <option value="hindi">Hindi</option>
+          <option value="urdu">Urdu</option>
+          <option value="korean">Korean</option>
+          <option value="japanese">Japanese</option>
+          <option value="french">French</option>
+          <option value="german">German</option>
+          <option value="portuguese">Portuguese</option>
+          <option value="arabic">Arabic</option>
+        </select>
+      </div>
+    </div>
+    <div class="smp-field">
+      <label for="smp-theme">Song theme <span class="opt">(what the song is about — &#8220;a long drive home after years away&#8221;)</span></label>
+      <input type="text" id="smp-theme" placeholder="e.g. driving home at sunrise after a long year away">
+    </div>
+    <div class="smp-grid">
+      <div class="smp-field">
+        <label for="smp-structure">Song structure</label>
+        <select id="smp-structure" onchange="smpMaybeRender()">
+          <option value="classic" selected>Classic — verse, chorus, verse, chorus, bridge, final chorus</option>
+          <option value="simple">Simple — verse, chorus, verse, chorus</option>
+          <option value="story">Story song — three verses, chorus after each</option>
+          <option value="edm">Build and drop — intro, build, drop, break, drop</option>
+        </select>
+      </div>
+      <div class="smp-field">
+        <label for="smp-production">Production feel</label>
+        <select id="smp-production" onchange="smpMaybeRender()">
+          <option value="">No preference</option>
+          <option value="polished" selected>Polished studio production</option>
+          <option value="lofi">Lo-fi, warm and textured</option>
+          <option value="live">Live, roomy recording feel</option>
+          <option value="minimal">Minimal and sparse</option>
+          <option value="anthemic">Big, anthemic and layered</option>
+        </select>
+      </div>
+    </div>
+    <div class="smp-field">
+      <label>Exclude <span class="opt">(things you do NOT want — these go into the style prompt as a short &#8220;no …&#8221; list)</span></label>
+      <div class="smp-chips" id="smp-excl-chips">
+        <button type="button" class="smp-chip" data-excl="rap" onclick="smpToggleExcl('rap', this)">No rap</button>
+        <button type="button" class="smp-chip" data-excl="autotune" onclick="smpToggleExcl('autotune', this)">No autotune</button>
+        <button type="button" class="smp-chip" data-excl="edm" onclick="smpToggleExcl('edm', this)">No EDM drops</button>
+        <button type="button" class="smp-chip" data-excl="drums" onclick="smpToggleExcl('drums', this)">No drums</button>
+        <button type="button" class="smp-chip" data-excl="choir" onclick="smpToggleExcl('choir', this)">No choir</button>
+        <button type="button" class="smp-chip" data-excl="screaming" onclick="smpToggleExcl('screaming', this)">No screaming</button>
+      </div>
+    </div>
+
+    <div>
+      <button class="smp-btn" onclick="smpBuild()">Build My Suno Prompt</button>
+      <button class="smp-btn secondary" onclick="smpExample()">Load the Worked Example</button>
+      <span class="smp-msg" id="smp-msg"></span>
+    </div>
+
+    <div class="smp-error" id="smp-error"></div>
+
+    <div class="smp-results" id="smp-results" style="display:none;">
+      <label class="smp-outlabel" for="smp-out-style">Style prompt <span class="opt">(paste into Suno&#8217;s Style field in Custom mode)</span></label>
+      <textarea class="smp-out" id="smp-out-style" rows="3" readonly></textarea>
+      <div class="smp-count" id="smp-count-style"></div>
+      <div style="margin-top:.6rem;">
+        <button class="smp-btn small" onclick="smpCopy('style')">Copy Style Prompt</button>
+      </div>
+      <div id="smp-lyrics-wrap">
+        <label class="smp-outlabel" for="smp-out-lyrics">Lyrics scaffold <span class="opt">(paste into Suno&#8217;s Lyrics field, then replace the bracketed lines with your own words)</span></label>
+        <textarea class="smp-out" id="smp-out-lyrics" rows="16" readonly></textarea>
+        <div class="smp-count" id="smp-count-lyrics"></div>
+        <div style="margin-top:.6rem;">
+          <button class="smp-btn small" onclick="smpCopy('lyrics')">Copy Lyrics Scaffold</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="smp-note">How this builder works: your picks are assembled from fixed, hand-written wording, entirely in your browser — the style prompt in a set order (genre, mood, tempo, vocals, instruments, production, theme), and the lyrics as a tagged scaffold with placeholder lines for you to replace with your own words. Nothing you type is sent anywhere, and there is no AI model behind this page. The character counts under each box are live counts of exactly what you would paste, so you can see the size of each field before it goes into Suno. One honest note: a well-built prompt points Suno at the song you mean, but the take it returns still depends on the model — no prompt can promise a result.</p>
+  </div>
+</div>
+
+<script>
+var SMP_GENRES = {
+  indiepop: "indie pop", folk: "acoustic folk", rock: "indie rock",
+  lofi: "lo-fi hip hop", edm: "electronic dance music", house: "deep house",
+  rnb: "R" + String.fromCharCode(38) + "B soul", country: "country",
+  jazz: "jazz", cinematic: "cinematic soundtrack", ambient: "ambient", pop: "pop"
+};
+
+var SMP_MOODS = {
+  uplifting: "uplifting, hopeful mood", melancholic: "melancholic, reflective mood",
+  romantic: "romantic, warm mood", energetic: "energetic, confident mood",
+  chill: "chill, relaxed mood", dark: "dark, moody atmosphere",
+  nostalgic: "nostalgic mood", playful: "playful, fun mood"
+};
+
+var SMP_TEMPOS = {
+  slow: "slow tempo, 60-80 BPM", mid: "mid-tempo, 90-110 BPM",
+  upbeat: "upbeat, 115-130 BPM", fast: "fast tempo, 140+ BPM"
+};
+
+var SMP_VOCALS = {
+  female: "female vocals", male: "male vocals", duet: "female and male duet vocals",
+  choir: "choir vocals", rap: "rap verses", instrumental: "instrumental, no vocals"
+};
+
+var SMP_VOCALSTYLES = {
+  breathy: "breathy, intimate delivery", powerful: "powerful, soaring delivery",
+  soft: "soft, gentle delivery", raspy: "raspy, raw delivery", soulful: "soulful delivery"
+};
+
+var SMP_LANGS = {
+  spanish: "lyrics in Spanish", hindi: "lyrics in Hindi", urdu: "lyrics in Urdu",
+  korean: "lyrics in Korean", japanese: "lyrics in Japanese", french: "lyrics in French",
+  german: "lyrics in German", portuguese: "lyrics in Portuguese", arabic: "lyrics in Arabic"
+};
+
+var SMP_INSTRUMENTS = [
+  { key: "piano", text: "piano" },
+  { key: "acoustic", text: "acoustic guitar" },
+  { key: "electric", text: "electric guitar" },
+  { key: "synth", text: "warm synth pads" },
+  { key: "strings", text: "strings" },
+  { key: "drums", text: "soft drums" },
+  { key: "bass", text: "deep bass" },
+  { key: "beat", text: "electronic beat" }
+];
+
+var SMP_PRODUCTIONS = {
+  polished: "polished studio production", lofi: "lo-fi warmth, vinyl texture",
+  live: "live recording feel", minimal: "minimal, sparse arrangement",
+  anthemic: "big, anthemic production"
+};
+
+var SMP_EXCLUDES = [
+  { key: "rap", text: "no rap" },
+  { key: "autotune", text: "no autotune" },
+  { key: "edm", text: "no EDM drops" },
+  { key: "drums", text: "no drums" },
+  { key: "choir", text: "no choir" },
+  { key: "screaming", text: "no screaming" }
+];
+
+var SMP_STRUCTURES = {
+  classic: [
+    { tag: "[Verse 1]", meta: null, hint: "set the scene", lines: 4 },
+    { tag: "[Chorus]", meta: null, hint: "the hook — the part that repeats", lines: 4 },
+    { tag: "[Verse 2]", meta: null, hint: "develop the story", lines: 4 },
+    { tag: "[Chorus]", meta: null, hint: "repeat the chorus", lines: 4 },
+    { tag: "[Bridge]", meta: "[softly, stripped back]", hint: "a turn or a confession", lines: 2 },
+    { tag: "[Final Chorus]", meta: "[big, full band]", hint: "the chorus, one last time, bigger", lines: 4 },
+    { tag: "[Outro]", meta: "[fading out]", hint: "a closing line or a repeat of the hook", lines: 2 }
+  ],
+  simple: [
+    { tag: "[Verse 1]", meta: null, hint: "set the scene", lines: 4 },
+    { tag: "[Chorus]", meta: null, hint: "the hook — the part that repeats", lines: 4 },
+    { tag: "[Verse 2]", meta: null, hint: "develop the story", lines: 4 },
+    { tag: "[Chorus]", meta: null, hint: "repeat the chorus", lines: 4 },
+    { tag: "[Outro]", meta: "[fading out]", hint: "a closing line or a repeat of the hook", lines: 2 }
+  ],
+  story: [
+    { tag: "[Verse 1]", meta: null, hint: "where the story starts", lines: 4 },
+    { tag: "[Chorus]", meta: null, hint: "the hook — the part that repeats", lines: 4 },
+    { tag: "[Verse 2]", meta: null, hint: "the story moves on", lines: 4 },
+    { tag: "[Chorus]", meta: null, hint: "repeat the chorus", lines: 4 },
+    { tag: "[Verse 3]", meta: null, hint: "how the story ends", lines: 4 },
+    { tag: "[Chorus]", meta: null, hint: "repeat the chorus", lines: 4 },
+    { tag: "[Outro]", meta: "[fading out]", hint: "a closing line or a repeat of the hook", lines: 2 }
+  ],
+  edm: [
+    { tag: "[Intro]", meta: "[instrumental, building slowly]", hint: "no words here — leave this section empty", lines: 0 },
+    { tag: "[Verse 1]", meta: null, hint: "a short vocal part before the build", lines: 4 },
+    { tag: "[Build]", meta: "[rising energy]", hint: "short repeated lines that climb", lines: 2 },
+    { tag: "[Drop]", meta: "[instrumental drop]", hint: "no words here — leave this section empty", lines: 0 },
+    { tag: "[Break]", meta: "[stripped back, breathing space]", hint: "one or two quiet lines", lines: 2 },
+    { tag: "[Drop]", meta: "[instrumental drop, bigger]", hint: "no words here — leave this section empty", lines: 0 },
+    { tag: "[Outro]", meta: "[fading out]", hint: "no words here — leave this section empty", lines: 0 }
+  ]
+};
+
+function smpClean(raw) {
+  return String(raw == null ? "" : raw).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+}
+
+function smpParseBpm(raw) {
+  var t = smpClean(raw);
+  if (t === "") { return null; }
+  if (!/^\d+$/.test(t)) { return null; }
+  var n = parseInt(t, 10);
+  if (n < 30) { return null; }
+  if (n > 300) { return null; }
+  return n;
+}
+
+function smpBankList(bank, picked) {
+  var out = [];
+  for (var i = 0; i < bank.length; i++) {
+    if (picked.indexOf(bank[i].key) !== -1) { out.push(bank[i].text); }
+  }
+  return out;
+}
+
+function smpBuildStyle(state) {
+  var parts = [];
+  var genre = SMP_GENRES[state.genre];
+  if (genre) { parts.push(genre); }
+  if (state.subgenre) { parts.push(state.subgenre); }
+  var mood = SMP_MOODS[state.mood];
+  if (mood) { parts.push(mood); }
+  var bpm = smpParseBpm(state.bpm);
+  if (bpm) { parts.push(bpm + " BPM"); }
+  else {
+    var tempo = SMP_TEMPOS[state.tempo];
+    if (tempo) { parts.push(tempo); }
+  }
+  if (state.vocal === "instrumental") {
+    parts.push(SMP_VOCALS.instrumental);
+  } else {
+    var vocal = SMP_VOCALS[state.vocal];
+    if (vocal) { parts.push(vocal); }
+    var vstyle = SMP_VOCALSTYLES[state.vocalstyle];
+    if (vocal) { if (vstyle) { parts.push(vstyle); } }
+    var lang = SMP_LANGS[state.lang];
+    if (lang) { parts.push(lang); }
+  }
+  var inst = smpBankList(SMP_INSTRUMENTS, state.instruments);
+  for (var i = 0; i < inst.length; i++) { parts.push(inst[i]); }
+  var prod = SMP_PRODUCTIONS[state.production];
+  if (prod) { parts.push(prod); }
+  if (state.theme) { parts.push("about " + state.theme); }
+  var excl = smpBankList(SMP_EXCLUDES, state.excludes);
+  for (var j = 0; j < excl.length; j++) { parts.push(excl[j]); }
+  return parts.join(", ");
+}
+
+function smpBuildLyrics(state) {
+  if (state.vocal === "instrumental") { return null; }
+  var sections = SMP_STRUCTURES[state.structure] || SMP_STRUCTURES.classic;
+  var blocks = [];
+  if (state.theme) { blocks.push("[Theme: " + state.theme + "]"); }
+  for (var i = 0; i < sections.length; i++) {
+    var sec = sections[i];
+    var lines = [sec.tag];
+    if (sec.meta) { lines.push(sec.meta); }
+    for (var k = 1; k <= sec.lines; k++) {
+      lines.push("[your line " + k + " — " + sec.hint + "]");
+    }
+    blocks.push(lines.join("\n"));
+  }
+  return blocks.join("\n\n");
+}
+
+var smpInstSel = [];
+var smpExclSel = [];
+var smpBuilt = false;
+
+function smpToggleIn(list, key) {
+  var idx = list.indexOf(key);
+  if (idx === -1) { list.push(key); return true; }
+  list.splice(idx, 1);
+  return false;
+}
+
+function smpToggleInst(key, btn) {
+  if (smpToggleIn(smpInstSel, key)) { btn.classList.add("on"); }
+  else { btn.classList.remove("on"); }
+  smpMaybeRender();
+}
+
+function smpToggleExcl(key, btn) {
+  if (smpToggleIn(smpExclSel, key)) { btn.classList.add("on"); }
+  else { btn.classList.remove("on"); }
+  smpMaybeRender();
+}
+
+function smpReadState() {
+  return {
+    genre: document.getElementById("smp-genre").value,
+    subgenre: smpClean(document.getElementById("smp-subgenre").value),
+    mood: document.getElementById("smp-mood").value,
+    tempo: document.getElementById("smp-tempo").value,
+    bpm: document.getElementById("smp-bpm").value,
+    vocal: document.getElementById("smp-vocal").value,
+    vocalstyle: document.getElementById("smp-vocalstyle").value,
+    lang: document.getElementById("smp-lang").value,
+    theme: smpClean(document.getElementById("smp-theme").value),
+    structure: document.getElementById("smp-structure").value,
+    production: document.getElementById("smp-production").value,
+    instruments: smpInstSel.slice(),
+    excludes: smpExclSel.slice()
+  };
+}
+
+function smpShowError(text) {
+  var el = document.getElementById("smp-error");
+  el.textContent = text;
+  el.style.display = "block";
+}
+
+function smpRender() {
+  var state = smpReadState();
+  var err = document.getElementById("smp-error");
+  err.style.display = "none";
+  document.getElementById("smp-msg").textContent = "";
+  if (state.genre === "") {
+    smpShowError("Pick a genre first — it is the anchor of the style prompt, and everything else hangs off it.");
+    document.getElementById("smp-results").style.display = "none";
+    return;
+  }
+  var style = smpBuildStyle(state);
+  document.getElementById("smp-out-style").value = style;
+  document.getElementById("smp-count-style").textContent = style.length + " characters";
+  var lyrics = smpBuildLyrics(state);
+  var wrap = document.getElementById("smp-lyrics-wrap");
+  if (lyrics) {
+    document.getElementById("smp-out-lyrics").value = lyrics;
+    document.getElementById("smp-count-lyrics").textContent = lyrics.length + " characters";
+    wrap.style.display = "block";
+  } else {
+    wrap.style.display = "none";
+  }
+  document.getElementById("smp-results").style.display = "block";
+}
+
+function smpBuild() {
+  smpBuilt = true;
+  smpRender();
+}
+
+function smpMaybeRender() {
+  if (smpBuilt) { smpRender(); }
+}
+
+function smpSyncChips(id, sel) {
+  var chips = document.getElementById(id).children;
+  for (var i = 0; i < chips.length; i++) {
+    var key = chips[i].getAttribute("data-inst") || chips[i].getAttribute("data-excl");
+    if (sel.indexOf(key) !== -1) { chips[i].classList.add("on"); }
+    else { chips[i].classList.remove("on"); }
+  }
+}
+
+function smpExample() {
+  document.getElementById("smp-genre").value = "indiepop";
+  document.getElementById("smp-subgenre").value = "dream pop";
+  document.getElementById("smp-mood").value = "uplifting";
+  document.getElementById("smp-tempo").value = "mid";
+  document.getElementById("smp-bpm").value = "";
+  document.getElementById("smp-vocal").value = "female";
+  document.getElementById("smp-vocalstyle").value = "breathy";
+  document.getElementById("smp-lang").value = "";
+  document.getElementById("smp-theme").value = "driving home at sunrise after a long year away";
+  document.getElementById("smp-structure").value = "classic";
+  document.getElementById("smp-production").value = "polished";
+  smpInstSel = ["piano", "acoustic", "synth"];
+  smpExclSel = ["rap", "autotune"];
+  smpSyncChips("smp-inst-chips", smpInstSel);
+  smpSyncChips("smp-excl-chips", smpExclSel);
+  smpBuilt = true;
+  smpRender();
+}
+
+function smpCopy(which) {
+  var id = "smp-out-style";
+  if (which === "lyrics") { id = "smp-out-lyrics"; }
+  smpCopyText(document.getElementById(id).value);
+}
+
+function smpCopyText(text) {
+  var msg = document.getElementById("smp-msg");
+  function done() { msg.textContent = "Copied!"; }
+  if (navigator.clipboard) {
+    if (navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { smpFallbackCopy(text, done); });
+    } else {
+      smpFallbackCopy(text, done);
+    }
+  } else {
+    smpFallbackCopy(text, done);
+  }
+}
+function smpFallbackCopy(text, done) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { /* the text stays visible in its box to copy by hand */ }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
