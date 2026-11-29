@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM API Cost Calculator — AI Tech Track</title>
+</head>
+<body>
+<!-- LLM API Cost Calculator — live at https://aitechtrack.com/free-ai-tools/llm-api-cost-calculator/ -->
+<style>
+#llmc{--ac:#4F46E5;--ac2:#7C3AED;--tx:#1F2937;--mu:#6B7280;--bd:#E5E7EB;--soft:#F5F3FF;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--tx);line-height:1.5;max-width:960px;margin:0 auto}
+#llmc *{box-sizing:border-box}
+#llmc .llmc-card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:20px;margin:0 0 16px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+#llmc .llmc-lbl,#llmc label.llmc-l{display:block;font-weight:600;font-size:14px;margin:0 0 6px;color:var(--tx)}
+#llmc .llmc-chips{display:flex;flex-wrap:wrap;gap:8px}
+#llmc .llmc-chip{appearance:none;border:1px solid var(--bd);background:#fff;color:var(--tx);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;line-height:1.3}
+#llmc .llmc-chip:hover{border-color:var(--ac);color:var(--ac)}
+#llmc .llmc-chip[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#fff}
+#llmc .llmc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+#llmc .llmc-span2{grid-column:1/-1}
+#llmc select,#llmc input[type=text]{width:100%;height:44px;padding:0 12px;border:1px solid #D1D5DB;border-radius:10px;background:#fff;color:var(--tx);font:inherit;font-size:15px;margin:0;box-shadow:none}
+#llmc select:focus,#llmc input[type=text]:focus,#llmc button:focus-visible,#llmc .llmc-tg input:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-color:var(--ac)}
+#llmc .llmc-hint{margin:6px 0 0;font-size:12.5px;color:var(--mu)}
+#llmc .llmc-err{margin:6px 0 0;font-size:12.5px;color:#B45309;font-weight:600}
+#llmc .llmc-toggles{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px;padding-top:16px;border-top:1px solid var(--bd)}
+#llmc .llmc-tg{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:600;font-size:14px;max-width:420px}
+#llmc .llmc-tg input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ac);flex:none}
+#llmc .llmc-tg small{display:block;font-weight:400;color:var(--mu);font-size:12.5px}
+#llmc .llmc-hero{background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+#llmc .llmc-hero-num{font-size:clamp(30px,6vw,44px);font-weight:800;line-height:1.1;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#llmc .llmc-hero-sub{color:var(--mu);font-size:13.5px;margin-top:4px}
+#llmc .llmc-per1k{margin:0 0 14px;font-size:16px;font-weight:600}
+#llmc .llmc-per1k span{color:var(--mu);font-weight:400;font-size:14px}
+#llmc .llmc-cap{display:block;font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+#llmc .llmc-sec-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#llmc .llmc-sec-row div{border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
+#llmc .llmc-sec-row b{display:block;font-size:15px;font-weight:600;color:#374151}
+#llmc .llmc-sec-row small{color:var(--mu);font-size:12px}
+#llmc .llmc-rates{margin:14px 0 0;font-size:13.5px;color:#374151}
+#llmc .llmc-note{margin:8px 0 0;font-size:13px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 12px}
+#llmc .llmc-info{margin:8px 0 0;font-size:13px;color:#3730A3;background:#EEF2FF;border:1px solid #C7D2FE;border-radius:8px;padding:8px 12px}
+
+#llmc .llmc-formula{margin:14px 0 0;font-size:12.5px;color:var(--mu);border-top:1px dashed var(--bd);padding-top:12px}
+#llmc .llmc-formula code{background:var(--soft);color:#4338CA;padding:2px 6px;border-radius:6px;font-size:12px;white-space:normal}
+#llmc .llmc-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+#llmc .llmc-btn{appearance:none;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+#llmc .llmc-btn.sec{background:#fff;color:var(--ac);border:1px solid var(--ac)}
+#llmc .llmc-btn:disabled{opacity:.45;cursor:not-allowed}
+#llmc .llmc-trust{margin:14px 0 0;font-size:12.5px;color:var(--mu)}
+#llmc .llmc-trust a{color:var(--ac);text-decoration:none}
+#llmc .llmc-trust a:hover{text-decoration:underline}
+#llmc .llmc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#llmc .llmc-h{font-size:18px;font-weight:700;margin:0 0 4px;color:var(--tx)}
+#llmc ul.llmc-lower{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+#llmc ul.llmc-lower li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin:0;font-size:14px}
+#llmc ul.llmc-lower .sv{color:#047857;font-weight:700;white-space:nowrap}
+#llmc ul.llmc-lower .sub{display:block;color:var(--mu);font-size:12.5px}
+#llmc .llmc-scroll{overflow-x:auto;margin-top:12px;-webkit-overflow-scrolling:touch}
+#llmc table{width:100%;border-collapse:collapse;font-size:14px;margin:0;border:0}
+#llmc th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--bd);white-space:nowrap;background:#fff}
+#llmc td{padding:10px;border-bottom:1px solid #F3F4F6;vertical-align:top;background:#fff}
+#llmc tr.sel td{background:var(--soft)}
+#llmc td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+#llmc .llmc-pick{appearance:none;background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--ac);cursor:pointer;text-align:left}
+#llmc .llmc-pick:hover{text-decoration:underline}
+#llmc .llmc-prov{display:block;font-size:12px;color:var(--mu)}
+#llmc .llmc-tag{display:inline-block;margin:4px 6px 0 0;padding:1px 8px;border-radius:999px;font-size:11.5px;background:#F3F4F6;color:#4B5563}
+#llmc .llmc-tag.warn{background:#FEF3C7;color:#92400E}
+#llmc .llmc-bar{height:6px;border-radius:999px;background:#EEF2FF;margin-top:6px;min-width:90px;overflow:hidden}
+#llmc .llmc-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:999px}
+#llmc .llmc-dbg{font-size:12px;overflow-x:auto}
+#llmc .llmc-dbg table{font-size:12px}
+#llmc .llmc-dbg li{margin:2px 0}
+@media (max-width:640px){#llmc .llmc-grid{grid-template-columns:1fr}#llmc .llmc-card{padding:16px}#llmc .llmc-sec-row{grid-template-columns:1fr}}
+
+</style>
+
+<div id="llmc">
+  <div class="llmc-card">
+    <div role="group" aria-labelledby="llmc-plabel">
+      <span class="llmc-lbl" id="llmc-plabel">Start from a workload</span>
+      <div class="llmc-chips" id="llmc-presets"></div>
+      <p class="llmc-hint">Starting points, so replace them with your own numbers.</p>
+    </div>
+
+    <div class="llmc-grid">
+      <div class="llmc-span2">
+        <label class="llmc-l" for="llmc-model">Model</label>
+        <select id="llmc-model"></select>
+      </div>
+      <div>
+        <label class="llmc-l" for="llmc-in">Input tokens per request</label>
+        <input type="text" id="llmc-in" inputmode="decimal" autocomplete="off">
+        <p class="llmc-hint">Everything you send: system prompt, chat history, retrieved context and the user&#8217;s message.</p>
+        <p class="llmc-err" id="llmc-in-e" hidden></p>
+      </div>
+      <div>
+        <label class="llmc-l" for="llmc-out">Output tokens per request</label>
+        <input type="text" id="llmc-out" inputmode="decimal" autocomplete="off">
+        <p class="llmc-hint">The model&#8217;s reply. If your model uses reasoning tokens, they&#8217;re typically billed as output.</p>
+        <p class="llmc-err" id="llmc-out-e" hidden></p>
+      </div>
+      <div>
+        <label class="llmc-l" for="llmc-cached">Input served from prompt cache (%)</label>
+        <input type="text" id="llmc-cached" inputmode="decimal" autocomplete="off">
+        <p class="llmc-hint" id="llmc-cached-h"></p>
+        <p class="llmc-err" id="llmc-cached-e" hidden></p>
+
+      </div>
+      <div>
+        <label class="llmc-l" for="llmc-req">Requests per day</label>
+        <input type="text" id="llmc-req" inputmode="decimal" autocomplete="off">
+        <p class="llmc-hint">Total calls to the model per day, across all your users.</p>
+        <p class="llmc-err" id="llmc-req-e" hidden></p>
+      </div>
+    </div>
+
+    <div class="llmc-toggles">
+      <label class="llmc-tg"><input type="checkbox" id="llmc-batch"><span>Batch API<small id="llmc-batch-h"></small></span></label>
+      <label class="llmc-tg"><input type="checkbox" id="llmc-cmp"><span>Compare all models<small>Price this workload on every model, cheapest first.</small></span></label>
+    </div>
+  </div>
+
+  <div class="llmc-card" id="llmc-results">
+    <div class="llmc-hero" aria-live="polite">
+      <div class="llmc-hero-num" id="llmc-hero">—</div>
+      <div class="llmc-hero-sub" id="llmc-hero-sub"></div>
+    </div>
+    <p class="llmc-per1k" id="llmc-per1k"></p>
+    <div>
+      <span class="llmc-cap">Day · Month (30 days) · Year (365 days)</span>
+      <div class="llmc-sec-row">
+        <div><b id="llmc-day">—</b><small>Day</small></div>
+        <div><b id="llmc-month">—</b><small>Month (30 days)</small></div>
+        <div><b id="llmc-year">—</b><small>Year (365 days)</small></div>
+      </div>
+    </div>
+    <p class="llmc-rates" id="llmc-rates"></p>
+    <div id="llmc-notes"></div>
+    <p class="llmc-formula"><strong>Formula:</strong> <code>(input × (1 − cached%) × input rate + input × cached% × cached rate + output × output rate) ÷ 1,000,000</code>. Batch API multiplies the total by (1 − published discount). Models without a published cache rate price all input at the standard rate. Cache-write fees are not modelled.</p>
+
+    <div class="llmc-actions">
+      <button type="button" class="llmc-btn" id="llmc-copy" data-label="Copy results">Copy results</button>
+      <button type="button" class="llmc-btn sec" id="llmc-link" data-label="Copy link">Copy link</button>
+      <span class="llmc-sr" id="llmc-status" role="status"></span>
+    </div>
+    <p class="llmc-trust" id="llmc-trust"></p>
+  </div>
+
+  <div class="llmc-card" id="llmc-lower" hidden>
+    <h3 class="llmc-h">Ways to lower this bill</h3>
+    <ul class="llmc-lower" id="llmc-lower-list"></ul>
+    <p class="llmc-hint">Each idea is calculated on its own against your current estimate, using the published rates above.</p>
+  </div>
+
+  <div class="llmc-card" id="llmc-cmpwrap" hidden>
+    <h3 class="llmc-h" id="llmc-cmp-h"></h3>
+    <p class="llmc-hint" id="llmc-cmp-trust"></p>
+    <div class="llmc-scroll"><table>
+      <thead><tr><th>#</th><th>Model</th><th>Per request</th><th>Month (30 days)</th><th>× cheapest</th></tr></thead>
+      <tbody id="llmc-cmp-body"></tbody>
+    </table></div>
+    <div class="llmc-actions"><button type="button" class="llmc-btn sec" id="llmc-copytable" data-label="Copy table">Copy table</button></div>
+  </div>
+
+  <div class="llmc-card llmc-dbg" id="llmc-debug" hidden></div>
+</div>
+
+<script type="application/json" id="llmc-data">
+{
+  "meta": { "currency": "USD", "per": 1000000, "checked": "2026-11-28" },
+  "providers": {
+    "openai":    { "name": "OpenAI",    "source": "https://developers.openai.com", "batchDiscount": 0.5 },
+
+    "anthropic": { "name": "Anthropic", "source": "https://docs.claude.com",       "batchDiscount": 0.5 },
+    "google":    { "name": "Google",    "source": "https://ai.google.dev",         "batchDiscount": 0.5 },
+    "deepseek":  { "name": "DeepSeek",  "source": "https://api-docs.deepseek.com", "batchDiscount": null },
+    "mistral":   { "name": "Mistral",   "source": "https://docs.mistral.ai",       "batchDiscount": 0.5 },
+    "xai":       { "name": "xAI",       "source": "https://docs.x.ai",             "batchDiscount": null }
+  },
+  "models": [
+    { "id": "gpt-6-2-astra", "provider": "openai", "name": "GPT-6.2 Astra", "in": 8.00, "out": 40.00, "cached": 0.40 },
+    { "id": "gpt-6-2-sol", "provider": "openai", "name": "GPT-6.2 Sol", "in": 2.00, "out": 10.00, "cached": 0.10 },
+    { "id": "gpt-6-astra", "provider": "openai", "name": "GPT-6 Astra", "in": 10.00, "out": 50.00, "cached": 1.00 },
+    { "id": "gpt-6-1-sol", "provider": "openai", "name": "GPT-6.1 Sol", "in": 2.00, "out": 10.00, "cached": 0.10 },
+
+    { "id": "claude-fable-5-2", "provider": "anthropic", "name": "Claude Fable 5.2", "in": 8.00, "out": 40.00, "cached": 0.20 },
+    { "id": "claude-opus-5-5", "provider": "anthropic", "name": "Claude Opus 5.5", "in": 4.00, "out": 20.00, "cached": 0.20 },
+    { "id": "claude-sonnet-5-5", "provider": "anthropic", "name": "Claude Sonnet 5.5", "in": 2.00, "out": 10.00, "cached": 0.10 },
+    { "id": "claude-opus-5", "provider": "anthropic", "name": "Claude Opus 5", "in": 5.00, "out": 25.00, "cached": 0.50 },
+    { "id": "claude-sonnet-4-6", "provider": "anthropic", "name": "Claude Sonnet 4.6", "in": 3.00, "out": 15.00, "cached": 0.30 },
+    { "id": "claude-haiku-4-5", "provider": "anthropic", "name": "Claude Haiku 4.5", "in": 1.00, "out": 5.00, "cached": 0.10 },
+
+    { "id": "gemini-4-carbon", "provider": "google", "name": "Gemini 4 Carbon", "in": 2.00, "out": 10.00, "cached": 0.10,
+      "note": "Introductory price when checked: Google publishes this rate through 30 November 2026, then $4.00 input and $20.00 output per 1M tokens.",
+      "change": { "on": "2026-12-01", "in": 4.00, "out": 20.00 } },
+    { "id": "gemini-4-argon", "provider": "google", "name": "Gemini 4 Argon", "in": 2.00, "out": 10.00, "cached": 0.10,
+      "note": "Introductory price when checked: Google publishes this rate through 30 November 2026, then $4.00 input and $20.00 output per 1M tokens.",
+      "change": { "on": "2026-12-01", "in": 4.00, "out": 20.00 } },
+    { "id": "gemini-3-8-flash", "provider": "google", "name": "Gemini 3.8 Flash", "in": 0.75, "out": 3.75, "cached": 0.075,
+      "note": "Price published through 31 December 2026; Google lists $1.50 input and $7.50 output per 1M tokens from 1 January 2027.",
+      "change": { "on": "2027-01-01", "in": 1.50, "out": 7.50 } },
+    { "id": "gemini-2-5-flash-lite", "provider": "google", "name": "Gemini 2.5 Flash-Lite", "in": 0.10, "out": 0.40, "cached": 0.01 },
+
+    { "id": "deepseek-v4-flash", "provider": "deepseek", "name": "DeepSeek V4 Flash", "in": 0.15, "out": 0.60, "cached": 0.003,
+      "note": "Off-peak rate. DeepSeek charges double during weekday peak hours (UTC), so a workload that runs in those hours costs twice the figure shown." },
+
+    { "id": "deepseek-v4-pro", "provider": "deepseek", "name": "DeepSeek V4 Pro", "in": 0.66, "out": 1.98, "cached": 0.022,
+      "note": "Off-peak rate. DeepSeek charges double during weekday peak hours (UTC), so a workload that runs in those hours costs twice the figure shown." },
+
+    { "id": "mistral-large-4", "provider": "mistral", "name": "Mistral Large 4", "in": 0.70, "out": 2.10, "cached": 0.07,
+      "note": "Rate as listed in the Mistral developer pricing docs when checked." },
+    { "id": "mistral-large-3", "provider": "mistral", "name": "Mistral Large 3", "in": 0.50, "out": 1.50, "cached": null },
+    { "id": "mistral-small-4", "provider": "mistral", "name": "Mistral Small 4", "in": 0.15, "out": 0.60, "cached": 0.015 },
+
+    { "id": "grok-4-7", "provider": "xai", "name": "Grok 4.7", "in": 2.00, "out": 6.00, "cached": null }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var dataEl = document.getElementById('llmc-data');
+  if (!document.getElementById('llmc') || !dataEl) { return; }
+  function $(id) { return document.getElementById('llmc-' + id); }
+  var AMP = String.fromCharCode(38);
+
+  /* ---------- helpers ---------- */
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function isIso(s) {
+    if (typeof s !== 'string') { return false; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) { return false; }
+    return !isNaN(Date.parse(s));
+  }
+  function fmtDate(iso) { var p = iso.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + p[0]; }
+  function isRate(x) {
+    if (typeof x !== 'number') { return false; }
+    if (!isFinite(x)) { return false; }
+
+    return x > 0;
+  }
+  function esc(s) {
+    var t = String(s).split(AMP).join(AMP + 'amp;');
+    t = t.split('<').join(AMP + 'lt;');
+    t = t.split('>').join(AMP + 'gt;');
+    t = t.split('"').join(AMP + 'quot;');
+    t = t.split("'").join(AMP + '#39;');
+    return t;
+  }
+  function fmtNum(n) { return Number(n).toLocaleString('en-US', { maximumFractionDigits: 6 }); }
+  function parseNum(s) {
+    s = String(s == null ? '' : s).replace(/[,\s_]/g, '');
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) { return null; }
+    var n = Number(s); return isFinite(n) ? n : null;
+  }
+  function money(x, tiny) {
+    if (x === null) { return '—'; }
+    if (!isFinite(x)) { return '—'; }
+    if (x === 0) { return '$0'; }
+    if (tiny) { if (x < 0.01) { return '<$0.01'; } }
+    if (x < 0.000001) { return '<$0.000001'; }
+    var v = Number(x.toPrecision(3));
+    if (v >= 1e12) { return '$' + Number((v / 1e12).toPrecision(3)) + 'T'; }
+    if (v >= 1e9) { return '$' + Number((v / 1e9).toPrecision(3)) + 'B'; }
+    if (v >= 1e6) { return '$' + Number((v / 1e6).toPrecision(3)) + 'M'; }
+    if (v >= 1000) { return '$' + v.toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+    return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+  }
+  function approx(x, tiny) {
+    var s = money(x, tiny);
+    if (s === '—') { return s; }
+
+    if (s.charAt(0) === '<') { return s; }
+    return '≈ ' + s;
+  }
+  function rate(x) { var d = (String(x).split('.')[1] || '').length; return '$' + x.toFixed(Math.max(2, Math.min(d, 4))); }
+  function plain(x) { return x === 0 ? '0' : Number(x.toPrecision(3)).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 8 }); }
+  function ratioText(r) { return r === null ? '—' : (r < 10 ? r.toFixed(1) : Math.round(r).toLocaleString('en-US')) + '×'; }
+
+  /* ---------- load + validate pricing data ---------- */
+  var raw;
+  try { raw = JSON.parse(dataEl.textContent); }
+  catch (e) {
+    console.error('[LLM calc] pricing JSON is not valid:', e);
+    $('results').innerHTML = '<p>Prices are being refreshed. Please check back shortly.</p>';
+    return;
+  }
+  var META = raw.meta || {};
+  var PER = isRate(META.per) ? META.per : 1e6;
+  var CHECKED = isIso(META.checked) ? META.checked : null;
+  var CHK = CHECKED ? fmtDate(CHECKED) : 'recently';
+  var problems = [], hidden = [], models = [], seen = {}, PROV = {};
+
+  Object.keys(raw.providers || {}).forEach(function (k) {
+    var p = raw.providers[k], why = [];
+    if (!p || typeof p.name !== 'string' || !p.name) { why.push('missing name'); }
+    if (!p || typeof p.source !== 'string' || !/^https:\/\//.test(p.source)) { why.push('source must be an https URL'); }
+    if (p) {
+      var bd = p.batchDiscount;
+      if (bd !== null) {
+        if (typeof bd !== 'number' || !(bd > 0) || !(bd < 1)) { why.push('batchDiscount must be null or between 0 and 1'); }
+      }
+    }
+    if (why.length) { problems.push('Provider "' + k + '" dropped: ' + why.join(', ')); } else { PROV[k] = p; }
+
+  });
+
+  (raw.models || []).forEach(function (m, i) {
+    var why = [], tag = (m ? m.id : null) || ('row ' + (i + 1));
+    if (!m || typeof m !== 'object') { problems.push('Row ' + (i + 1) + ' dropped: not an object'); return; }
+    if (m.hidden) { hidden.push(m); return; }
+    if (typeof m.id !== 'string' || !/^[a-z0-9-]+$/.test(m.id)) { why.push('bad id'); } else if (seen[m.id]) { why.push('duplicate id'); }
+    if (typeof m.name !== 'string' || !m.name) { why.push('missing name'); }
+    if (!PROV[m.provider]) { why.push('unknown or invalid provider'); }
+    if (!isRate(m.in)) { why.push('input rate must be a number above 0'); }
+    if (!isRate(m.out)) { why.push('output rate must be a number above 0'); }
+    if (m.cached !== null) {
+      if (!isRate(m.cached)) { why.push('cached must be a number above 0, or null if unpublished'); }
+    }
+    if (isRate(m.cached)) {
+      if (isRate(m.in)) {
+        if (m.cached > m.in) { why.push('cached rate is higher than input rate'); }
+      }
+    }
+    if (m.change !== undefined) {
+      var c = m.change;
+      if (!c || !isIso(c.on)) { why.push('change.on must be YYYY-MM-DD'); }
+      else {
+        if (c.in !== undefined) { if (!isRate(c.in)) { why.push('change.in invalid'); } }
+        if (c.out !== undefined) { if (!isRate(c.out)) { why.push('change.out invalid'); } }
+        if (c.cached !== undefined) {
+          if (c.cached !== null) { if (!isRate(c.cached)) { why.push('change.cached invalid'); } }
+        }
+        var ei = c.in !== undefined ? c.in : m.in, ec = c.cached !== undefined ? c.cached : m.cached;
+        if (isRate(ei)) {
+          if (isRate(ec)) {
+            if (ec > ei) { why.push('cached rate is higher than input rate after the change'); }
+
+          }
+        }
+        if (c.in === undefined) {
+          if (c.out === undefined) {
+            if (c.cached === undefined) { why.push('change has no new rates'); }
+          }
+        }
+      }
+    }
+    if (why.length) { problems.push('Model "' + tag + '" dropped: ' + why.join('; ')); return; }
+    seen[m.id] = 1; models.push(m);
+  });
+  problems.forEach(function (p) { console.warn('[LLM calc] ' + p); });
+  if (!models.length) { $('results').innerHTML = '<p>Prices are being refreshed. Please check back shortly.</p>'; return; }
+  var MODEL = {}; models.forEach(function (m) { MODEL[m.id] = m; });
+
+  /* ---------- dates, hash, debug flags ---------- */
+  function parseHash() {
+    var o = {};
+    location.hash.replace(/^#/, '').split(AMP).forEach(function (t) {
+      if (!t) { return; }
+      var i = t.indexOf('='), k = i < 0 ? t : t.slice(0, i), v = '';
+      try { v = i < 0 ? '' : decodeURIComponent(t.slice(i + 1)); } catch (e) { v = ''; }
+      o[k] = v;
+    });
+    return o;
+  }
+  var H0 = parseHash();
+  var DEBUG = H0.debug !== undefined;
+  var TODAY = new Date().toISOString().slice(0, 10);
+  if (DEBUG) { if (isIso(H0.asof)) { TODAY = H0.asof; } }
+
+
+  /* ---------- pricing logic ---------- */
+  function rates(m, asOf) {
+    var r = { in: m.in, out: m.out, cached: m.cached, changed: false }, c = m.change;
+    if (c) {
+      if (asOf >= c.on) {
+        if (c.in !== undefined) { r.in = c.in; }
+        if (c.out !== undefined) { r.out = c.out; }
+        if (c.cached !== undefined) { r.cached = c.cached; }
+        r.changed = true;
+      }
+    }
+    return r;
+  }
+  function upcoming(m) {
+    if (!m.change) { return false; }
+    return TODAY < m.change.on;
+  }
+  function batchDisc(m) { return PROV[m.provider].batchDiscount; }
+  function batchApplies(m) { if (!st.batch) { return false; } return batchDisc(m) !== null; }
+  function noBatchRow(m) { if (!st.batch) { return false; } return batchDisc(m) === null; }
+  function noCacheRow(m) { if (!(st.cached > 0)) { return false; } return rates(m, TODAY).cached === null; }
+  function showNote(m, r) { if (!m.note) { return false; } return !r.changed; }
+  function perReq(m, st, o) {
+    o = o || {};
+    var r = rates(m, o.asOf || TODAY);
+    var c = (o.cached !== undefined ? o.cached : st.cached) / 100;
+    if (r.cached === null) { c = 0; }
+    var useBatch = o.batch !== undefined ? o.batch : st.batch, d = batchDisc(m);
+    var cost = (st.inTok * (1 - c) * r.in + st.inTok * c * (r.cached || 0) + st.outTok * r.out) / PER;
+    if (useBatch) { if (d !== null) { cost *= (1 - d); } }
+    return cost;
+  }
+
+
+  /* ---------- presets + state ---------- */
+  var PRESETS = [
+    { id: 'chatbot', label: 'Chatbot', inTok: 1200, outTok: 300, cached: 20, req: 1000 },
+    { id: 'rag', label: 'RAG support bot', inTok: 4000, outTok: 500, cached: 50, req: 500 },
+    { id: 'summariser', label: 'Document summariser', inTok: 12000, outTok: 800, cached: 0, req: 100 },
+    { id: 'agent', label: 'Coding agent', inTok: 25000, outTok: 2500, cached: 60, req: 200 }
+  ];
+  var MAXTOK = 10000000, MAXREQ = 1000000000;
+  var st = { model: '', inTok: null, outTok: null, cached: null, req: null, batch: false, cmp: false, ok: false };
+
+  /* ---------- build static UI ---------- */
+  var sel = $('model'), selHtml = '';
+  Object.keys(PROV).forEach(function (k) {
+    var opts = models.filter(function (m) { return m.provider === k; });
+    if (!opts.length) { return; }
+    selHtml += '<optgroup label="' + esc(PROV[k].name) + '">' + opts.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('') + '</optgroup>';
+  });
+  sel.innerHTML = selHtml;
+  $('presets').innerHTML = PRESETS.map(function (p) {
+    return '<button type="button" class="llmc-chip" data-p="' + p.id + '" aria-pressed="false" title="' + fmtNum(p.req) + ' requests/day, ' + p.cached + '% cached">' + esc(p.label) + ' · ' + fmtNum(p.inTok) + ' in / ' + fmtNum(p.outTok) + ' out</button>';
+  }).join('');
+  $('trust').innerHTML = 'Prices checked ' + esc(CHK) + " against each provider's pricing page. Sources: " +
+    Object.keys(PROV).map(function (k) { return '<a href="' + esc(PROV[k].source) + '" target="_blank" rel="noopener">' + esc(PROV[k].name) + '</a>'; }).join(' · ');
+  $('cmp-trust').textContent = 'Prices checked ' + CHK + " against each provider's pricing page.";
+
+  /* ---------- state <-> inputs ---------- */
+  function setVals(i, o, c, r) { $('in').value = fmtNum(i); $('out').value = fmtNum(o); $('cached').value = fmtNum(c); $('req').value = fmtNum(r); }
+  function readField(id, max, capMsg) {
+    var rawv = $(id).value, v = parseNum(rawv), msg = '';
+    if (v === null) { msg = String(rawv).trim() === '' ? 'Enter a number to see your estimate.' : 'Use numbers only, 0 or higher.'; }
+    else if (v > max) { v = max; msg = capMsg; }
+
+    var e = $(id + '-e'); e.textContent = msg; e.hidden = !msg;
+    return v;
+  }
+  function readInputs() {
+    st.model = sel.value;
+    st.inTok = readField('in', MAXTOK, 'Capped at ' + fmtNum(MAXTOK) + ' tokens.');
+    st.outTok = readField('out', MAXTOK, 'Capped at ' + fmtNum(MAXTOK) + ' tokens.');
+    st.cached = readField('cached', 100, 'Cache share is between 0% and 100%.');
+    st.req = readField('req', MAXREQ, 'Capped at ' + fmtNum(MAXREQ) + ' requests per day.');
+    st.batch = $('batch').checked; st.cmp = $('cmp').checked;
+    st.ok = [st.inTok, st.outTok, st.cached, st.req].every(function (v) { return v !== null; });
+  }
+  function activePreset() {
+    if (!st.ok) { return null; }
+    var cur = [st.inTok, st.outTok, st.cached, st.req].join('|'), hit = null;
+    PRESETS.forEach(function (p) { if ([p.inTok, p.outTok, p.cached, p.req].join('|') === cur) { hit = p.id; } });
+    return hit;
+  }
+  function hashString(keepDebug) {
+    var p = ['m=' + st.model];
+    if (st.inTok !== null) { p.push('i=' + st.inTok); }
+    if (st.outTok !== null) { p.push('o=' + st.outTok); }
+    if (st.cached !== null) { p.push('c=' + st.cached); }
+    if (st.req !== null) { p.push('r=' + st.req); }
+    if (st.batch) { p.push('b=1'); }
+    if (st.cmp) { p.push('cmp=1'); }
+    var ap = activePreset(); if (ap) { p.push('p=' + ap); }
+    if (keepDebug) {
+      if (DEBUG) { p.push('debug'); if (H0.asof) { p.push('asof=' + H0.asof); } }
+    }
+    return p.join(AMP);
+  }
+
+  function permalink() { return location.origin + location.pathname + location.search + '#' + hashString(false); }
+  var hT, lastHash = '';
+  function writeHash() {
+    lastHash = hashString(true);
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + lastHash); } catch (e) {}
+  }
+  function applyParams(o) {
+    var any = false;
+    if (o.p) { PRESETS.forEach(function (p) { if (p.id === o.p) { setVals(p.inTok, p.outTok, p.cached, p.req); any = true; } }); }
+    [['i', 'in', MAXTOK], ['o', 'out', MAXTOK], ['c', 'cached', 100], ['r', 'req', MAXREQ]].forEach(function (t) {
+      if (o[t[0]] !== undefined) { var n = parseNum(o[t[0]]); if (n !== null) { $(t[1]).value = fmtNum(Math.min(n, t[2])); any = true; } }
+    });
+    if (o.m) { if (MODEL[o.m]) { sel.value = o.m; any = true; } }
+    if (o.b !== undefined) { $('batch').checked = o.b === '1'; any = true; }
+    if (o.cmp !== undefined) { $('cmp').checked = o.cmp === '1'; any = true; }
+    return any;
+  }
+
+  /* ---------- rendering ---------- */
+  function allRows() {
+    return models.map(function (m) { var pr = perReq(m, st); return { m: m, pr: pr, month: pr * st.req * 30 }; })
+      .sort(function (a, b) { return (a.month - b.month) || a.m.name.localeCompare(b.m.name); });
+  }
+  function chipsFor(m) {
+    var h = '';
+    if (upcoming(m)) { h += '<span class="llmc-tag warn">Price changes ' + esc(fmtDate(m.change.on)) + '</span>'; }
+    if (noBatchRow(m)) { h += '<span class="llmc-tag">No batch rate</span>'; }
+    if (noCacheRow(m)) { h += '<span class="llmc-tag">No cache rate</span>'; }
+    return h;
+  }
+  function chipTexts(m) {
+    var t = [];
+
+    if (upcoming(m)) { t.push('Price changes ' + fmtDate(m.change.on)); }
+    if (noBatchRow(m)) { t.push('No batch rate'); }
+    if (noCacheRow(m)) { t.push('No cache rate'); }
+    return t.join('; ');
+  }
+  function afterChangeMonth(m) { return perReq(m, st, { asOf: m.change.on }) * st.req * 30; }
+  function changeSummary(m) {
+    var c = m.change, parts = [];
+    if (c.in !== undefined) { parts.push('input ' + rate(c.in)); }
+    if (c.out !== undefined) { parts.push('output ' + rate(c.out)); }
+    if (c.cached !== undefined) { parts.push('cached input ' + (c.cached === null ? 'no published rate' : rate(c.cached))); }
+    return parts.join(', ');
+  }
+
+  function render() {
+    var m = MODEL[st.model], r = rates(m, TODAY), d = batchDisc(m);
+    var ap = activePreset();
+    Array.prototype.forEach.call($('presets').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-p') === ap ? 'true' : 'false'); });
+    $('cached-h').textContent = 'Repeated parts like your system prompt or shared documents. Leave at 0% for a conservative estimate.' +
+      (r.cached === null ? ' ' + m.name + ' has no published cache rate, so all input is priced at the standard rate.' : '');
+    $('batch-h').textContent = d === null
+      ? PROV[m.provider].name + " doesn't publish a batch rate, so standard pricing is shown."
+      : 'Applies the published ' + Math.round(d * 100) + '% batch discount for ' + PROV[m.provider].name + '.';
+    $('cmp-h').textContent = 'Your workload on all ' + models.length + ' models, cheapest first';
+    var rl = 'Rates per 1M tokens: input ' + rate(r.in) + ' · cached input ' + (r.cached === null ? 'no published rate' : rate(r.cached)) + ' · output ' + rate(r.out);
+    if (batchApplies(m)) { rl += ' · Batch API −' + Math.round(d * 100) + '% applied'; }
+    $('rates').textContent = rl;
+    var notes = '';
+    if (showNote(m, r)) { notes += '<p class="llmc-note">' + esc(m.note) + '</p>'; }
+    if (r.changed) { notes += '<p class="llmc-info">Rates shown include the price change that took effect on ' + esc(fmtDate(m.change.on)) + '.</p>'; }
+    $('notes').innerHTML = notes;
+
+
+    var enable = st.ok;
+    ['copy', 'link', 'copytable'].forEach(function (id) { $(id).disabled = !enable; });
+    if (!st.ok) {
+      $('hero').textContent = '—';
+      $('hero-sub').textContent = 'Fill in the fields above to see your estimate.';
+      $('per1k').textContent = ''; $('day').textContent = '—'; $('month').textContent = '—'; $('year').textContent = '—';
+      $('lower').hidden = true;
+      $('cmpwrap').hidden = !st.cmp;
+      $('cmp-body').innerHTML = '<tr><td colspan="5">Fill in the fields above to compare models.</td></tr>';
+      return;
+    }
+    var pr = perReq(m, st), day = pr * st.req, month = day * 30, year = day * 365;
+    $('hero').textContent = approx(month) + ' / month';
+    $('hero-sub').textContent = 'Estimated monthly cost (30 days) on ' + m.name + (batchApplies(m) ? ' with Batch API' : '');
+    $('per1k').innerHTML = esc(approx(pr * 1000)) + ' per 1,000 requests <span>· ' + esc(approx(pr, true)) + ' per request</span>';
+    $('day').textContent = approx(day); $('month').textContent = approx(month); $('year').textContent = approx(year);
+    if (upcoming(m)) {
+      $('notes').innerHTML += '<p class="llmc-info"><strong>Price changes ' + esc(fmtDate(m.change.on)) + ':</strong> ' + esc(changeSummary(m)) + ' per 1M tokens. On this workload that is ' + esc(approx(afterChangeMonth(m))) + ' / month.</p>';
+    }
+    var rows = allRows();
+    renderLower(m, r, d, month, rows);
+    renderCompare(rows);
+  }
+
+  function renderLower(m, r, d, month, rows) {
+    var L = [];
+    [50, 80].forEach(function (lv) {
+      if (r.cached !== null) {
+        if (st.cached < lv) {
+          var c = perReq(m, st, { cached: lv }) * st.req * 30;
+          L.push({ t: 'Serve ' + lv + '% of input from cache', s: 'Same model, same workload', c: c });
+        }
+
+      }
+    });
+    if (d !== null) {
+      if (!st.batch) {
+        L.push({ t: 'Run it on the Batch API', s: Math.round(d * 100) + '% published discount, for work that can wait', c: perReq(m, st, { batch: true }) * st.req * 30 });
+      }
+    }
+    var best = rows[0];
+    if (best.m.id !== m.id) { L.push({ t: 'Switch to ' + best.m.name, s: PROV[best.m.provider].name + ', cheapest for this workload', c: best.month }); }
+    L = L.filter(function (x) { return month - x.c > 1e-9; });
+    var h = L.map(function (x) {
+      var sv = month - x.c, pct = month > 0 ? Math.round(sv / month * 100) : 0;
+      return '<li><span>' + esc(x.t) + '<span class="sub">' + esc(x.s) + ' · ' + esc(approx(x.c)) + ' / month</span></span><span class="sv">saves ' + esc(approx(sv)) + ' / month (−' + pct + '%)</span></li>';
+    }).join('');
+    if (!h) { h = '<li><span>Nothing further to trim here. This is already a lean setup.</span></li>'; }
+    $('lower-list').innerHTML = h; $('lower').hidden = false;
+  }
+
+  function renderCompare(rows) {
+    $('cmpwrap').hidden = !st.cmp;
+    if (!st.cmp) { return; }
+    var min = rows[0].month, max = rows[rows.length - 1].month;
+    $('cmp-body').innerHTML = rows.map(function (x, i) {
+      var w = max > 0 ? Math.max(2, x.month / max * 100) : 0;
+      return '<tr' + (x.m.id === st.model ? ' class="sel"' : '') + '><td class="n">' + (i + 1) + '</td>' +
+        '<td><button type="button" class="llmc-pick" data-id="' + esc(x.m.id) + '">' + esc(x.m.name) + '</button><span class="llmc-prov">' + esc(PROV[x.m.provider].name) + '</span>' + chipsFor(x.m) + '</td>' +
+        '<td class="n">' + esc(approx(x.pr, true)) + '</td>' +
+        '<td class="n">' + esc(approx(x.month)) + '<div class="llmc-bar"><i style="width:' + w.toFixed(1) + '%"></i></div></td>' +
+        '<td class="n">' + ratioText(min > 0 ? x.month / min : null) + '</td></tr>';
+    }).join('');
+  }
+
+
+  /* ---------- copy ---------- */
+  function copyText(t) {
+    if (navigator.clipboard) {
+      if (window.isSecureContext) { return navigator.clipboard.writeText(t); }
+    }
+    return new Promise(function (res, rej) {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? res() : rej(new Error('copy failed')); } catch (e) { rej(e); }
+      document.body.removeChild(ta);
+    });
+  }
+  var timers = {};
+  function flash(btn, msg) {
+    var id = btn.id;
+    btn.textContent = msg; $('status').textContent = msg;
+    clearTimeout(timers[id]);
+    timers[id] = setTimeout(function () { btn.textContent = btn.getAttribute('data-label'); $('status').textContent = ''; }, 2600);
+  }
+  function doCopy(btn, text, okMsg) {
+    copyText(text).then(function () { flash(btn, okMsg); }, function () { flash(btn, "Couldn't copy. Please try again."); });
+  }
+  function workloadLine(m) {
+    return fmtNum(st.inTok) + ' input / ' + fmtNum(st.outTok) + ' output tokens per request, ' + fmtNum(st.cached) + '% of input cached, ' + fmtNum(st.req) + ' requests/day' + (batchApplies(m) ? ', Batch API' : '');
+  }
+  function resultsText() {
+    var m = MODEL[st.model], r = rates(m, TODAY), pr = perReq(m, st), day = pr * st.req, month = day * 30, year = day * 365, d = batchDisc(m);
+    var L = [
+      'LLM API cost estimate: ' + m.name + ' (' + PROV[m.provider].name + ')',
+      'Workload: ' + workloadLine(m),
+      '',
+
+      approx(month) + ' / month (30 days)',
+      approx(pr * 1000) + ' per 1,000 requests',
+      'Per request ' + approx(pr, true) + ' · Day ' + approx(day) + ' · Year (365 days) ' + approx(year),
+      'Rates per 1M tokens: input ' + rate(r.in) + ', cached input ' + (r.cached === null ? 'no published rate' : rate(r.cached)) + ', output ' + rate(r.out) + (batchApplies(m) ? ', Batch API −' + Math.round(d * 100) + '% applied' : '')
+    ];
+    if (upcoming(m)) { L.push('Price changes ' + fmtDate(m.change.on) + ': ' + approx(afterChangeMonth(m)) + ' / month on this workload.'); }
+    if (showNote(m, r)) { L.push('Note: ' + m.note); }
+    L.push('Formula: (input × (1 − cached%) × input rate + input × cached% × cached rate + output × output rate) ÷ 1,000,000');
+    L.push('', 'Link: ' + permalink(), 'Prices checked ' + CHK + " against each provider's pricing page.");
+    return L.join('\n');
+  }
+  function tableText() {
+    var m = MODEL[st.model], rows = allRows(), min = rows[0].month;
+    var L = ['Workload: ' + workloadLine(m), ['Rank', 'Model', 'Provider', 'Cost per request (USD)', 'Cost per month (USD, 30 days)', '× cheapest', 'Notes'].join('\t')];
+    rows.forEach(function (x, i) {
+      L.push([i + 1, x.m.name, PROV[x.m.provider].name, plain(x.pr), plain(x.month), min > 0 ? (x.month / min).toFixed(1) : '', chipTexts(x.m)].join('\t'));
+    });
+    L.push('', 'Source: aitechtrack.com — prices checked ' + CHK);
+    return L.join('\n');
+  }
+
+  /* ---------- debug view ---------- */
+  function renderDebug() {
+    if (!DEBUG) { return; }
+    var warn = [];
+    if (!CHECKED) { warn.push('meta.checked is missing or not YYYY-MM-DD'); }
+    else {
+      var days = Math.round((Date.parse(TODAY) - Date.parse(CHECKED)) / 864e5);
+      if (days > 35) { warn.push('Prices were last checked ' + days + ' days ago (' + CHECKED + '). Refresh due.'); }
+    }
+    models.forEach(function (m) {
+      if (m.change) {
+
+        if (TODAY >= m.change.on) { warn.push(m.id + ': change dated ' + m.change.on + ' has passed. Fold it into the base rates and delete "change".'); }
+      }
+      if (m.out < m.in) { warn.push(m.id + ': output rate is lower than input rate. Check the source.'); }
+      if (m.in > 20 || m.out > 100) { warn.push(m.id + ': unusually high rate (in ' + m.in + ', out ' + m.out + '). Check the source.'); }
+    });
+    var h = '<h3 class="llmc-h">Pricing debug</h3><p class="llmc-hint">Visible only with #debug in the URL. Checked: ' + esc(CHECKED || 'n/a') + ' · As-of date used: ' + esc(TODAY) + ' (add ' + AMP + 'amp;asof=YYYY-MM-DD to test a date) · Models live: ' + models.length + '</p>';
+    h += '<p class="llmc-lbl">Warnings (' + warn.length + ')</p><ul>' + (warn.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') || '<li>None</li>') + '</ul>';
+    h += '<p class="llmc-lbl">Dropped rows (' + problems.length + ')</p><ul>' + (problems.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') || '<li>None</li>') + '</ul>';
+    h += '<p class="llmc-lbl">Hidden models (' + hidden.length + ')</p><ul>' + (hidden.map(function (x) { return '<li>' + esc(x.id || x.name) + ': ' + esc(x.hidden) + '</li>'; }).join('') || '<li>None</li>') + '</ul>';
+    h += '<table><thead><tr><th>id</th><th>provider</th><th>in</th><th>cached</th><th>out</th><th>batch</th><th>change</th><th>live in / cached / out</th></tr></thead><tbody>';
+    models.forEach(function (m) {
+      var r = rates(m, TODAY), d = batchDisc(m);
+      h += '<tr><td>' + esc(m.id) + '</td><td>' + esc(PROV[m.provider].name) + '</td><td>' + m.in + '</td><td>' + (m.cached === null ? 'none' : m.cached) + '</td><td>' + m.out + '</td><td>' + (d === null ? 'no' : Math.round(d * 100) + '%') + '</td><td>' + (m.change ? esc(m.change.on + ': ' + changeSummary(m)) : '') + '</td><td>' + r.in + ' / ' + (r.cached === null ? 'none' : r.cached) + ' / ' + r.out + (r.changed ? ' (changed)' : '') + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    $('debug').innerHTML = h; $('debug').hidden = false;
+    console.info('[LLM calc] debug on. Live models:', models.length, 'Dropped:', problems.length, 'Warnings:', warn.length);
+  }
+
+  /* ---------- events ---------- */
+  function update(write) { readInputs(); render(); if (write) { clearTimeout(hT); hT = setTimeout(writeHash, 300); } }
+  ['in', 'out', 'cached', 'req'].forEach(function (id) {
+    $(id).addEventListener('input', function () { update(true); });
+    $(id).addEventListener('change', function () {
+      var cap = { in: MAXTOK, out: MAXTOK, cached: 100, req: MAXREQ }[id], v = parseNum($(id).value);
+      if (v !== null) { $(id).value = fmtNum(Math.min(v, cap)); }
+      update(true);
+    });
+  });
+  sel.addEventListener('change', function () { update(true); });
+  $('batch').addEventListener('change', function () { update(true); });
+  $('cmp').addEventListener('change', function () { update(true); });
+
+  $('presets').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-p]') : null;
+    if (!b) { return; }
+    PRESETS.forEach(function (p) { if (p.id === b.getAttribute('data-p')) { setVals(p.inTok, p.outTok, p.cached, p.req); } });
+    update(true);
+  });
+  $('cmp-body').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-id]') : null;
+    if (b) { if (MODEL[b.getAttribute('data-id')]) { sel.value = b.getAttribute('data-id'); update(true); } }
+  });
+  $('copy').addEventListener('click', function () { if (st.ok) { doCopy(this, resultsText(), 'Copied. Paste into Slack or a doc.'); } });
+  $('link').addEventListener('click', function () { if (st.ok) { doCopy(this, permalink(), 'Link copied. Anyone opening it sees this exact scenario.'); } });
+  $('copytable').addEventListener('click', function () { if (st.ok) { doCopy(this, tableText(), 'Table copied. Paste into a sheet.'); } });
+  window.addEventListener('hashchange', function () {
+    if (location.hash.replace(/^#/, '') === lastHash) { return; }
+    if (applyParams(parseHash())) { update(false); }
+  });
+
+  /* ---------- init ---------- */
+  var def = PRESETS[1];
+  setVals(def.inTok, def.outTok, def.cached, def.req);
+  sel.value = MODEL['claude-sonnet-5-5'] ? 'claude-sonnet-5-5' : models[0].id;
+  applyParams(H0);
+  update(false);
+  renderDebug();
+})();
+</script>
+</body>
+</html>
